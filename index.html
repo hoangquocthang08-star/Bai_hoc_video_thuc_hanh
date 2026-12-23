@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài Giảng Video Tương Tác HTML5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-pop-in {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* FullScreen cho cụm player + overlay câu hỏi */
+    #playerShell:fullscreen,
+    #playerShell:-webkit-full-screen,
+    #playerShell:-ms-fullscreen {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      background: #020617;
+    }
+    #playerShell.is-pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      background: #020617;
+    }
+    #playerShell:fullscreen .player-stage,
+    #playerShell:-webkit-full-screen .player-stage,
+    #playerShell:-ms-fullscreen .player-stage,
+    #playerShell.is-pseudo-fullscreen .player-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      aspect-ratio: auto;
+    }
+    #playerShell:fullscreen .player-bottom-bar,
+    #playerShell:-webkit-full-screen .player-bottom-bar,
+    #playerShell:-ms-fullscreen .player-bottom-bar,
+    #playerShell.is-pseudo-fullscreen .player-bottom-bar {
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="border-b border-slate-800/80 bg-slate-900/95 backdrop-blur sticky top-0 z-40 overflow-visible">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3.5 overflow-visible">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+            TRƯỜNG ĐẠI HỌC KIẾN TRÚC HÀ NỘI
+          </p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
+            Trung tâm Đào tạo nghề và Thực hành
+          </h1>
+          <p id="lessonTitleHeader" class="text-xs text-slate-400 truncate">
+            Hệ thống bài giảng video tương tác
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between md:justify-end gap-2 shrink-0">
+        <div class="inline-flex rounded-xl bg-slate-800/90 p-1 border border-slate-700/70" role="tablist" aria-label="Chế độ hiển thị">
+          <button
+            id="tabPlayerBtn"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition cursor-pointer"
+          >
+            Học Tương Tác
+          </button>
+          <button
+            id="tabSchemaBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/40 transition flex items-center gap-1.5 cursor-pointer"
+            title="Tải lại toàn bộ dữ liệu từ ./data/lesson_data.js"
+          >
+            <svg id="updateDataIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            <span id="updateDataText">Update data</span>
+          </button>
+        </div>
+
+        <button
+          id="loginBtn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="loginModal"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5 cursor-pointer"
+          title="Đăng nhập tài khoản học viên"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span id="loginBtnText">Đăng nhập</span>
+        </button>
+
+        <button
+          id="resetProgressBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer"
+          title="Đặt lại toàn bộ trạng thái câu hỏi và đưa video về đầu"
+        >
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Làm lại</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh chọn bài học -->
+    <div id="lessonSelectorBar" class="w-full border-t border-slate-800/90 bg-slate-950/90 overflow-visible relative z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 overflow-visible">
+        <div id="lessonMenuWrapper" class="relative flex flex-wrap items-center gap-3 min-w-0 flex-1 overflow-visible">
+          <button
+            id="lessonMenuToggleBtn"
+            type="button"
+            aria-expanded="false"
+            aria-haspopup="menu"
+            aria-controls="lessonDropdownMenu"
+            class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-600/20 flex items-center gap-2 shrink-0 transition cursor-pointer relative z-40"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span>Chọn bài học</span>
+            <span id="lessonCountPill" class="px-1.5 py-0.5 text-[10px] rounded-md bg-white/15 font-extrabold">
+              0
+            </span>
+            <svg id="lessonMenuChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span id="activeLessonCodeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 shrink-0 uppercase">
+              Bài 1
+            </span>
+            <span id="selectedLessonTitleDisplay" class="text-xs sm:text-sm font-semibold text-white truncate uppercase">
+              Đang khởi tạo bài giảng...
+            </span>
+          </div>
+
+          <div
+            id="lessonDropdownMenu"
+            role="menu"
+            aria-labelledby="lessonMenuToggleBtn"
+            class="hidden fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-auto sm:top-full mt-2 w-auto sm:w-[32rem] max-w-[calc(100vw-2rem)] rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl shadow-black/70 p-2 z-50 animate-pop-in"
+          >
+            <div class="px-3 py-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800/80 mb-1">
+              <span>Danh sách bài giảng</span>
+              <span id="dropdownTotalCount" class="text-cyan-400">0 bài</span>
+            </div>
+            <div id="lessonMenuItems" class="space-y-1 max-h-80 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div id="selectedLessonMeta" class="text-[11px] sm:text-xs text-slate-400 shrink-0">
+          Version 2026 - HOÀNG QUỐC THẮNG - DEMO
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Modal Đăng nhập -->
+  <div
+    id="loginModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="loginModalTitle"
+  >
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-5 sm:p-6 animate-pop-in">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+            Cổng học tập trực tuyến
+          </p>
+          <h2 id="loginModalTitle" class="text-lg font-bold text-white mt-0.5">
+            Đăng nhập tài khoản
+          </h2>
+        </div>
+        <button
+          id="closeLoginModalBtn"
+          type="button"
+          aria-label="Đóng cửa sổ đăng nhập"
+          class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginUsernameInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
+            Họ tên hoặc mã học viên
+          </label>
+          <input
+            id="loginUsernameInput"
+            type="text"
+            required
+            placeholder="Ví dụ: Hoàng Quốc Thắng hoặc HV202601"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500"
+          />
+        </div>
+
+        <div>
+          <label for="loginPasswordInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
+            Mật khẩu
+          </label>
+          <input
+            id="loginPasswordInput"
+            type="password"
+            required
+            placeholder="Nhập mật khẩu"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500"
+          />
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button
+            id="logoutBtn"
+            type="button"
+            class="hidden px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-500/40 transition cursor-pointer"
+          >
+            Đăng xuất
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              id="cancelLoginBtn"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition cursor-pointer"
+            >
+              Đăng nhập
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Banner thông báo -->
+  <div id="statusBannerContainer" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3 hidden">
+    <div id="statusBanner" class="rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 border">
+      <span id="statusBannerText"></span>
+      <button id="closeBannerBtn" type="button" class="text-xs font-semibold underline opacity-80 hover:opacity-100 cursor-pointer">
+        Đóng
+      </button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- TAB 1: TRÌNH PHÁT VIDEO TƯƠNG TÁC -->
+    <section id="playerSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 space-y-4">
+        <div id="playerShell" class="bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden">
+          <div class="player-stage relative aspect-video bg-black w-full overflow-hidden select-none">
+            <!-- Trình phát HTML5 WebM (ưu tiên) / MP4 (dự phòng) -->
+            <video
+              id="lessonVideo"
+              class="hidden w-full h-full object-contain bg-black"
+              playsinline
+              preload="metadata"
+              disablePictureInPicture
+            ></video>
+
+            <div
+              id="demoFallbackStage"
+              class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-6 text-center z-10"
+            >
+              <div class="max-w-md space-y-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                  Chế độ mô phỏng nội bộ (Chưa tải được video)
+                </span>
+                <h2 id="demoSceneTitle" class="text-xl sm:text-2xl font-bold text-white">
+                  Đang phát bài giảng mẫu
+                </h2>
+                <p id="demoSceneSubtitle" class="text-sm text-slate-300 leading-relaxed">
+                  Đồng hồ thời gian thực vẫn chạy qua các mốc câu hỏi để bạn trải nghiệm đầy đủ cơ chế dừng, trả lời và tua lại.
+                </p>
+                <div class="pt-2 flex items-center justify-center gap-2 text-xs text-slate-400">
+                  <span>Thời gian mô phỏng:</span>
+                  <span id="demoClockBadge" class="font-mono font-bold text-indigo-300 bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700">
+                    00:00 / --:--
+                  </span>
+                </div>
+                <p id="demoSourceHint" class="text-[11px] font-mono text-slate-400 break-all pt-1"></p>
+              </div>
+            </div>
+
+            <!-- Modal câu hỏi tại mốc -->
+            <div
+              id="questionOverlay"
+              class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="modalQuestionText"
+            >
+              <div class="w-full max-w-xl bg-slate-900 border border-indigo-500/40 rounded-2xl shadow-2xl p-4 sm:p-6 animate-pop-in my-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span id="modalCheckpointBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                    Câu hỏi
+                  </span>
+                  <span id="modalRewindInfo" class="text-xs text-slate-400">
+                    Sai sẽ tua lại mốc 00:00
+                  </span>
+                </div>
+
+                <h3 id="modalQuestionText" class="text-base sm:text-lg font-bold text-white leading-snug mb-4">
+                  Nội dung câu hỏi sẽ hiển thị tại đây...
+                </h3>
+
+                <div id="modalOptionsList" class="space-y-2.5"></div>
+
+                <div id="modalFeedbackBox" class="hidden mt-4 rounded-xl p-3.5 text-xs sm:text-sm border leading-relaxed"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-bottom-bar">
+            <!-- Thanh tiến độ & mốc câu hỏi -->
+            <div class="px-4 sm:px-5 pt-4 pb-2 bg-slate-900">
+              <div
+                id="progressTrack"
+                class="relative h-3 rounded-full bg-slate-800 cursor-pointer group overflow-visible focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                role="slider"
+                tabindex="0"
+                aria-label="Tiến độ bài giảng video"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div
+                  id="allowedSeekFill"
+                  class="absolute inset-y-0 left-0 rounded-full bg-slate-700/80 pointer-events-none"
+                  style="width: 0%"
+                ></div>
+                <div
+                  id="progressFill"
+                  class="relative h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400 transition-[width] duration-150 pointer-events-none z-10"
+                  style="width: 0%"
+                ></div>
+                <div id="checkpointMarkersContainer" class="absolute inset-0 pointer-events-none z-20"></div>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] sm:text-xs font-mono text-slate-400 mt-1.5">
+                <span id="currentTimeLabel">00:00</span>
+                <div class="hidden sm:flex items-center gap-4 text-[11px]">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                    Mốc dừng câu hỏi
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+                    Đã trả lời đúng
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
+                    Đang tua xem lại
+                  </span>
+                </div>
+                <span id="durationTimeLabel">--:--</span>
+              </div>
+            </div>
+
+            <!-- Điều khiển phát -->
+            <div class="px-4 sm:px-5 pb-4 pt-2 bg-slate-900 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/70">
+              <div class="flex items-center gap-2.5">
+                <button
+                  id="playPauseBtn"
+                  type="button"
+                  class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/25 flex items-center gap-2 transition cursor-pointer"
+                >
+                  <svg id="playIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <svg id="pauseIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                  </svg>
+                  <span id="playPauseText">Phát bài giảng</span>
+                </button>
+
+                <div class="flex items-center gap-2 bg-slate-800/80 border border-slate-700/70 rounded-xl px-2.5 py-1.5">
+                  <button
+                    id="muteBtn"
+                    type="button"
+                    class="text-slate-300 hover:text-white transition cursor-pointer"
+                    title="Bật / Tắt âm thanh"
+                    aria-label="Bật hoặc tắt âm thanh"
+                  >
+                    <svg id="volumeOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                    <svg id="volumeOffIcon" class="w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                    </svg>
+                  </button>
+                  <input
+                    id="volumeSlider"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value="1"
+                    aria-label="Âm lượng video"
+                    class="w-16 sm:w-20 accent-indigo-500 cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label for="playbackRateSelect" class="text-xs text-slate-400">Tốc độ:</label>
+                <select
+                  id="playbackRateSelect"
+                  class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                >
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1.0x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                </select>
+
+                <button
+                  id="fullscreenBtn"
+                  type="button"
+                  aria-pressed="false"
+                  aria-label="Phóng to toàn màn hình (F)"
+                  title="FullScreen (F)"
+                  class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+                >
+                  <svg id="enterFullscreenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                  </svg>
+                  <svg id="exitFullscreenIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4m16 0h-5V4M4 15h5v5m11-5h-5v5" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danh sách mốc câu hỏi -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 class="text-sm sm:text-base font-bold text-white">CÂU HỎI TƯƠNG TÁC</h2>
+            <span id="completedCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+              0 / 0 hoàn thành
+            </span>
+          </div>
+
+          <div id="checkpointCardsList" class="space-y-3"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- TAB 2: XEM DỮ LIỆU -->
+    <section id="schemaSection" class="hidden space-y-6">
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 sm:p-6 shadow-xl space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">
+              Cấu Trúc Bài Học &amp; Video <code class="text-cyan-300">./data/lesson_data.js</code>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Schema v2.1: một nguồn sự thật cho <code class="text-indigo-300">assets.videos</code> (ưu tiên <code>webm</code>, dự phòng <code>mp4</code>), <code>chapters</code> (mốc <code>P5</code> mặc định là <code>video.duration</code>), và mảng <code>checkpoints</code> linh hoạt (3–5+ câu).
+            </p>
+          </div>
+          <button
+            id="copyConfigBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shrink-0 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copyConfigText">Sao chép JSON bài học</span>
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-800/80 border-b border-slate-800 flex items-center justify-between text-xs text-slate-300 font-mono">
+            <span id="schemaFileLabel">./data/lesson_data.js</span>
+            <span class="text-emerald-400">JSON</span>
+          </div>
+          <pre id="lessonDataPreviewCode" class="p-4 text-xs font-mono text-indigo-200 overflow-x-auto leading-relaxed max-h-[460px]"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./data/lesson_data.js"></script>
+  <script src="./data/update_lesson_data.js" onerror="void(0)"></script>
+  <script>
+    const LESSON_DATA_URL = "./data/lesson_data.js";
+    const DEFAULT_FALLBACK_DURATION = 660;
+
+    const appData = {
+      schemaVersion: "2.1",
+      videoDir: "./data/video",
+      videosById: {},
+      lessons: []
+    };
+
+    let currentLessonIndex = 0;
+    let ACTIVE_LESSON = null;
+    let lessonMenuButtons = [];
+
+    const state = {
+      playerMode: "simulation",
+      duration: 0,
+      hasRealMetadataDuration: false,
+      currentTime: 0,
+      maxWatchedTime: 0,
+      isPlaying: false,
+      isPseudoFullscreen: false,
+      fallbackIntervalId: null,
+      activeCheckpointId: null,
+      completedCheckpointIds: new Set(),
+      wrongCheckpointIds: new Set(),
+      lastTriggeredCheckpointId: null,
+      isRewindingAfterWrong: false,
+      isEnforcingSeek: false,
+      loggedInUser: "",
+      candidateSources: [],
+      candidateIndex: 0,
+      resolvedSourceLabel: ""
+    };
+
+    const dom = {
+      lessonTitleHeader: document.getElementById("lessonTitleHeader"),
+      lessonMenuWrapper: document.getElementById("lessonMenuWrapper"),
+      lessonMenuToggleBtn: document.getElementById("lessonMenuToggleBtn"),
+      lessonCountPill: document.getElementById("lessonCountPill"),
+      lessonMenuChevron: document.getElementById("lessonMenuChevron"),
+      lessonDropdownMenu: document.getElementById("lessonDropdownMenu"),
+      dropdownTotalCount: document.getElementById("dropdownTotalCount"),
+      lessonMenuItems: document.getElementById("lessonMenuItems"),
+      activeLessonCodeBadge: document.getElementById("activeLessonCodeBadge"),
+      selectedLessonTitleDisplay: document.getElementById("selectedLessonTitleDisplay"),
+      selectedLessonMeta: document.getElementById("selectedLessonMeta"),
+
+      loginBtn: document.getElementById("loginBtn"),
+      loginBtnText: document.getElementById("loginBtnText"),
+      loginModal: document.getElementById("loginModal"),
+      closeLoginModalBtn: document.getElementById("closeLoginModalBtn"),
+      cancelLoginBtn: document.getElementById("cancelLoginBtn"),
+      logoutBtn: document.getElementById("logoutBtn"),
+      loginForm: document.getElementById("loginForm"),
+      loginUsernameInput: document.getElementById("loginUsernameInput"),
+      loginPasswordInput: document.getElementById("loginPasswordInput"),
+
+      playerShell: document.getElementById("playerShell"),
+      lessonVideo: document.getElementById("lessonVideo"),
+      demoFallbackStage: document.getElementById("demoFallbackStage"),
+      demoSceneTitle: document.getElementById("demoSceneTitle"),
+      demoSceneSubtitle: document.getElementById("demoSceneSubtitle"),
+      demoClockBadge: document.getElementById("demoClockBadge"),
+      demoSourceHint: document.getElementById("demoSourceHint"),
+
+      questionOverlay: document.getElementById("questionOverlay"),
+      modalCheckpointBadge: document.getElementById("modalCheckpointBadge"),
+      modalRewindInfo: document.getElementById("modalRewindInfo"),
+      modalQuestionText: document.getElementById("modalQuestionText"),
+      modalOptionsList: document.getElementById("modalOptionsList"),
+      modalFeedbackBox: document.getElementById("modalFeedbackBox"),
+
+      progressTrack: document.getElementById("progressTrack"),
+      allowedSeekFill: document.getElementById("allowedSeekFill"),
+      progressFill: document.getElementById("progressFill"),
+      checkpointMarkersContainer: document.getElementById("checkpointMarkersContainer"),
+      currentTimeLabel: document.getElementById("currentTimeLabel"),
+      durationTimeLabel: document.getElementById("durationTimeLabel"),
+
+      playPauseBtn: document.getElementById("playPauseBtn"),
+      playIcon: document.getElementById("playIcon"),
+      pauseIcon: document.getElementById("pauseIcon"),
+      playPauseText: document.getElementById("playPauseText"),
+      muteBtn: document.getElementById("muteBtn"),
+      volumeOnIcon: document.getElementById("volumeOnIcon"),
+      volumeOffIcon: document.getElementById("volumeOffIcon"),
+      volumeSlider: document.getElementById("volumeSlider"),
+      playbackRateSelect: document.getElementById("playbackRateSelect"),
+      fullscreenBtn: document.getElementById("fullscreenBtn"),
+      enterFullscreenIcon: document.getElementById("enterFullscreenIcon"),
+      exitFullscreenIcon: document.getElementById("exitFullscreenIcon"),
+
+      checkpointCardsList: document.getElementById("checkpointCardsList"),
+      completedCountBadge: document.getElementById("completedCountBadge"),
+      resetProgressBtn: document.getElementById("resetProgressBtn"),
+
+      tabPlayerBtn: document.getElementById("tabPlayerBtn"),
+      tabSchemaBtn: document.getElementById("tabSchemaBtn"),
+      playerSection: document.getElementById("playerSection"),
+      schemaSection: document.getElementById("schemaSection"),
+      schemaFileLabel: document.getElementById("schemaFileLabel"),
+      lessonDataPreviewCode: document.getElementById("lessonDataPreviewCode"),
+      copyConfigBtn: document.getElementById("copyConfigBtn"),
+      copyConfigText: document.getElementById("copyConfigText"),
+
+      statusBannerContainer: document.getElementById("statusBannerContainer"),
+      statusBanner: document.getElementById("statusBanner"),
+      statusBannerText: document.getElementById("statusBannerText"),
+      closeBannerBtn: document.getElementById("closeBannerBtn")
+    };
+
+    function isNativeFullscreen() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+      return Boolean(fsEl && dom.playerShell && (fsEl === dom.playerShell || dom.playerShell.contains(fsEl)));
+    }
+
+    function isAnyFullscreen() {
+      return isNativeFullscreen() || state.isPseudoFullscreen;
+    }
+
+    function syncFullscreenUI() {
+      const active = isAnyFullscreen();
+      if (dom.playerShell) {
+        dom.playerShell.classList.toggle("is-pseudo-fullscreen", state.isPseudoFullscreen);
+      }
+      if (dom.fullscreenBtn) {
+        dom.fullscreenBtn.setAttribute("aria-pressed", String(active));
+        dom.fullscreenBtn.setAttribute("aria-label", active ? "Thoát toàn màn hình (F / Esc)" : "Phóng to toàn màn hình (F)");
+        dom.fullscreenBtn.title = active ? "Thoát FullScreen (F / Esc)" : "FullScreen (F)";
+      }
+      if (dom.enterFullscreenIcon) dom.enterFullscreenIcon.classList.toggle("hidden", active);
+      if (dom.exitFullscreenIcon) dom.exitFullscreenIcon.classList.toggle("hidden", !active);
+    }
+
+    async function toggleFullscreen() {
+      if (!dom.playerShell) return;
+
+      if (isAnyFullscreen()) {
+        if (state.isPseudoFullscreen) {
+          state.isPseudoFullscreen = false;
+          syncFullscreenUI();
+          return;
+        }
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+          else if (document.msExitFullscreen) await document.msExitFullscreen();
+        } catch (_) {}
+        syncFullscreenUI();
+        return;
+      }
+
+      const req =
+        dom.playerShell.requestFullscreen ||
+        dom.playerShell.webkitRequestFullscreen ||
+        dom.playerShell.msRequestFullscreen;
+
+      if (req) {
+        try {
+          await req.call(dom.playerShell);
+          syncFullscreenUI();
+          return;
+        } catch (_) {}
+      }
+
+      state.isPseudoFullscreen = true;
+      syncFullscreenUI();
+    }
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
+      const totalSec = Math.floor(seconds);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function showBanner(message, type = "info") {
+      if (!message) {
+        hideBanner();
+        return;
+      }
+      const styles = {
+        info: "bg-indigo-950/90 border-indigo-500/40 text-indigo-200",
+        success: "bg-emerald-950/90 border-emerald-500/40 text-emerald-200",
+        warning: "bg-amber-950/90 border-amber-500/40 text-amber-200",
+        error: "bg-rose-950/90 border-rose-500/40 text-rose-200"
+      };
+      dom.statusBanner.className = `rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 border ${styles[type] || styles.info}`;
+      dom.statusBannerText.textContent = message;
+      dom.statusBannerContainer.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      dom.statusBannerContainer.classList.add("hidden");
+    }
+
+    function formatLessonTopic(title) {
+      const raw = String(title || "").trim();
+      const cleaned = raw.replace(/^Bài\s*\d+\s*[:\-–—]?\s*/i, "").trim();
+      return cleaned || raw;
+    }
+
+    function detectVideoFormat(pathOrUrl, fallbackFormat = "") {
+      const clean = String(pathOrUrl || "").split("?")[0].split("#")[0].toLowerCase();
+      if (clean.endsWith(".webm")) return "webm";
+      if (clean.endsWith(".mp4")) return "mp4";
+      const fmt = String(fallbackFormat || "").toLowerCase();
+      return fmt === "webm" ? "webm" : "mp4";
+    }
+
+    function replaceExtension(pathOrUrl, newExt) {
+      const raw = String(pathOrUrl || "").trim();
+      if (!raw) return "";
+      const match = raw.match(/^([^?#]+)([?#].*)?$/);
+      if (!match) return raw;
+      const base = match[1].replace(/\.(webm|mp4)$/i, "");
+      return `${base}.${newExt}${match[2] || ""}`;
+    }
+
+    function canPlayFormat(format) {
+      if (!dom.lessonVideo || typeof dom.lessonVideo.canPlayType !== "function") return true;
+      const mime = format === "webm" ? 'video/webm; codecs="vp8, opus"' : 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"';
+      const fallbackMime = format === "webm" ? "video/webm" : "video/mp4";
+      return Boolean(dom.lessonVideo.canPlayType(mime) || dom.lessonVideo.canPlayType(fallbackMime));
+    }
+
+    function resolveVideoSrc(videoDir, videoMeta, fallbackIndex = 0) {
+      const cleanDir = String(videoDir || "./data/video").replace(/\/+$/, "");
+      if (videoMeta?.src) return String(videoMeta.src).trim();
+      if (videoMeta?.webm) return `${cleanDir}/${String(videoMeta.webm).replace(/^\/+/, "")}`;
+      if (videoMeta?.file) return `${cleanDir}/${String(videoMeta.file).replace(/^\/+/, "")}`;
+      return `${cleanDir}/lesson_${fallbackIndex + 1}.webm`;
+    }
+
+    function buildVideoSourceCandidates(videoDir, videoMeta, fallbackIndex = 0) {
+      const cleanDir = String(videoDir || "./data/video").replace(/\/+$/, "");
+      const webmList = [];
+      const mp4List = [];
+      const otherList = [];
+
+      const pushCandidate = (url, fmtHint = "") => {
+        const cleanUrl = String(url || "").trim();
+        if (!cleanUrl) return;
+        const fmt = detectVideoFormat(cleanUrl, fmtHint);
+        if (fmt === "webm") {
+          if (!webmList.some((c) => c.src === cleanUrl)) webmList.push({ src: cleanUrl, format: "webm" });
+        } else if (fmt === "mp4") {
+          if (!mp4List.some((c) => c.src === cleanUrl)) mp4List.push({ src: cleanUrl, format: "mp4" });
+        } else if (!otherList.some((c) => c.src === cleanUrl)) {
+          otherList.push({ src: cleanUrl, format: fmt });
+        }
+      };
+
+      if (Array.isArray(videoMeta?.sources)) {
+        videoMeta.sources.forEach((entry) => {
+          if (!entry) return;
+          if (typeof entry === "string") {
+            pushCandidate(entry.includes("/") ? entry : `${cleanDir}/${entry}`);
+          } else {
+            const rawSrc = entry.src || entry.file || "";
+            pushCandidate(rawSrc.includes("/") ? rawSrc : `${cleanDir}/${rawSrc}`, entry.format || "");
+          }
+        });
+      }
+
+      if (videoMeta?.webm) {
+        const w = String(videoMeta.webm).trim();
+        pushCandidate(w.includes("/") ? w : `${cleanDir}/${w}`, "webm");
+      }
+
+      const primarySrc = resolveVideoSrc(cleanDir, videoMeta, fallbackIndex);
+      const primaryFormat = detectVideoFormat(primarySrc, videoMeta?.format);
+
+      if (primaryFormat === "webm") {
+        pushCandidate(primarySrc, "webm");
+        const altMp4 = replaceExtension(primarySrc, "mp4");
+        if (altMp4 !== primarySrc) pushCandidate(altMp4, "mp4");
+      } else {
+        const altWebm = replaceExtension(primarySrc, "webm");
+        if (altWebm !== primarySrc) pushCandidate(altWebm, "webm");
+        pushCandidate(primarySrc, "mp4");
+      }
+
+      if (videoMeta?.fallbackMp4) {
+        const m = String(videoMeta.fallbackMp4).trim();
+        pushCandidate(m.includes("/") ? m : `${cleanDir}/${m}`, "mp4");
+      }
+
+      if (videoMeta?.file) {
+        const f = String(videoMeta.file).trim();
+        const fileSrc = f.includes("/") ? f : `${cleanDir}/${f}`;
+        pushCandidate(replaceExtension(fileSrc, "webm"), "webm");
+        pushCandidate(fileSrc, "mp4");
+      }
+
+      // Luôn ưu tiên webm trước, sau đó mp4, cuối cùng các nguồn khác
+      const ordered = [...webmList, ...mp4List, ...otherList];
+      ordered.sort((a, b) => {
+        const aOk = canPlayFormat(a.format) ? 0 : 1;
+        const bOk = canPlayFormat(b.format) ? 0 : 1;
+        return aOk - bOk;
+      });
+      return ordered;
+    }
+
+    function normalizeSchema(raw) {
+      const root = raw && typeof raw === "object" ? raw : {};
+      const assets = root.assets && typeof root.assets === "object" ? root.assets : {};
+      const videoDir = String(assets.videoDir || root.videoDir || "./data/video").replace(/\/+$/, "");
+
+      const videosById = {};
+      if (assets.videos && typeof assets.videos === "object" && !Array.isArray(assets.videos)) {
+        Object.entries(assets.videos).forEach(([id, meta]) => {
+          videosById[String(id).trim()] = typeof meta === "string" ? { file: meta } : { ...meta };
+        });
+      } else if (Array.isArray(root.videos)) {
+        root.videos.forEach((v, idx) => {
+          if (!v) return;
+          const key = String(v.id || `bai-${idx + 1}`).trim();
+          videosById[key] = { ...v };
+        });
+      }
+
+      const rawLessons = Array.isArray(root.lessons) ? root.lessons : (Array.isArray(root) ? root : []);
+      const lessons = rawLessons.map((item, idx) => {
+        const lessonNum = idx + 1;
+        const id = String(item.id || `bai-${lessonNum}`).trim();
+        const videoId = String(item.videoId || item.video?.id || id).trim();
+        const videoMeta = { ...(videosById[videoId] || {}), ...(item.video || {}) };
+        const candidates = buildVideoSourceCandidates(videoDir, videoMeta, idx);
+        const preferred = candidates[0] || { src: resolveVideoSrc(videoDir, videoMeta, idx), format: "webm" };
+
+        const chapters = item.chapters && typeof item.chapters === "object"
+          ? { ...item.chapters }
+          : (item.timings && typeof item.timings === "object" ? { ...item.timings } : {});
+
+        const checkpoints = Array.isArray(item.checkpoints) ? item.checkpoints.map((cp, cpIdx) => {
+          const cpId = String(cp.id || `${id}-q${cpIdx + 1}`).trim();
+          const feedbackObj = cp.feedback && typeof cp.feedback === "object" ? cp.feedback : {};
+          return {
+            id: cpId,
+            code: cp.code ? String(cp.code).trim() : "",
+            title: cp.title ? String(cp.title).trim() : "",
+            pauseAt: cp.pauseAt ?? 0,
+            rewindTo: cp.rewindTo ?? 0,
+            question: String(cp.question || "").trim(),
+            options: Array.isArray(cp.options) ? [...cp.options] : [],
+            correctIndex: Number.isInteger(cp.correctIndex) ? cp.correctIndex : 0,
+            feedback: {
+              correct: feedbackObj.correct ?? cp.correctFeedback ?? "Chính xác!",
+              wrong: feedbackObj.wrong ?? cp.wrongFeedback ?? "Chưa đúng! Hãy xem lại đoạn tương ứng."
+            }
+          };
+        }) : [];
+
+        const cleanTitle = formatLessonTopic(item.title || `Nội dung thực hành bài ${lessonNum}`);
+        const fullTitle = /^Bài\s*\d+/i.test(String(item.title || "").trim())
+          ? String(item.title).trim()
+          : `Bài ${lessonNum}: ${cleanTitle}`;
+
+        return {
+          id,
+          code: item.code || `LESSON_${lessonNum}`,
+          shortLabel: `Bài ${lessonNum}`,
+          videoId,
+          title: fullTitle,
+          description: item.description || "",
+          chapters,
+          checkpoints,
+          video: {
+            id: videoId,
+            file: videoMeta.file || preferred.src.split("/").pop() || `lesson_${lessonNum}.webm`,
+            format: preferred.format,
+            src: preferred.src,
+            sources: candidates
+          }
+        };
+      });
+
+      return {
+        schemaVersion: String(root.schemaVersion || "2.1"),
+        videoDir,
+        videosById,
+        lessons
+      };
+    }
+
+    function getEffectiveChapters(lesson = ACTIVE_LESSON) {
+      const chapters = { ...(lesson?.chapters || {}) };
+      if (state.hasRealMetadataDuration && Number.isFinite(state.duration) && state.duration > 0) {
+        if (chapters.P5 === undefined || chapters.P5 === null) {
+          chapters.P5 = state.duration;
+        }
+      }
+      return chapters;
+    }
+
+    function resolveTimeToken(token, lesson = ACTIVE_LESSON) {
+      const chapters = getEffectiveChapters(lesson);
+      const safeDuration =
+        Number.isFinite(state.duration) && state.duration > 0
+          ? state.duration
+          : DEFAULT_FALLBACK_DURATION;
+
+      if (token === "end" || token === "cuoi-bai") {
+        return Math.max(0, safeDuration - 0.35);
+      }
+
+      if (typeof token === "string") {
+        const key = token.trim();
+        if (Object.prototype.hasOwnProperty.call(chapters, key)) {
+          const mappedSec = Number(chapters[key]);
+          if (Number.isFinite(mappedSec)) {
+            return Math.max(0, Math.min(mappedSec, Math.max(0, safeDuration - 0.1)));
+          }
+        }
+      }
+
+      const num = Number(token);
+      if (Number.isFinite(num)) {
+        return Math.max(0, Math.min(num, Math.max(0, safeDuration - 0.1)));
+      }
+
+      return 0;
+    }
+
+    function getResolvedCheckpoints(lesson = ACTIVE_LESSON) {
+      if (!lesson || !Array.isArray(lesson.checkpoints)) return [];
+      const sorted = lesson.checkpoints
+        .map((cp, rawIndex) => {
+          const isEndCheckpoint = cp.pauseAt === "end" || cp.pauseAt === "cuoi-bai";
+          const resolvedPauseAt = resolveTimeToken(cp.pauseAt, lesson);
+          const resolvedRewindTo = Math.max(
+            0,
+            Math.min(resolveTimeToken(cp.rewindTo, lesson), resolvedPauseAt)
+          );
+          return {
+            ...cp,
+            rawIndex,
+            isEndCheckpoint,
+            resolvedPauseAt,
+            resolvedRewindTo
+          };
+        })
+        .sort((a, b) => a.resolvedPauseAt - b.resolvedPauseAt);
+
+      return sorted.map((cp, orderIndex) => ({
+        ...cp,
+        orderIndex,
+        displayTitle: cp.title && !/^Câu\s*\d+$/i.test(cp.title)
+          ? cp.title
+          : `Câu ${orderIndex + 1}/${sorted.length}`
+      }));
+    }
+
+    function getMaxAllowedSeekTime() {
+      const effectiveDur = state.duration > 0 ? state.duration : DEFAULT_FALLBACK_DURATION;
+      let limit = Math.min(effectiveDur, state.maxWatchedTime + 0.25);
+      const checkpoints = getResolvedCheckpoints();
+
+      for (const cp of checkpoints) {
+        if (!state.completedCheckpointIds.has(cp.id)) {
+          limit = Math.min(limit, cp.resolvedPauseAt);
+          break;
+        }
+      }
+      return Math.max(0, limit);
+    }
+
+    function loadScriptDynamic(url) {
+      return new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = url;
+        script.dataset.dynamicLessonReload = "1";
+        script.onload = () => resolve({ ok: true });
+        script.onerror = () => resolve({ ok: false });
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadDataFromSource(forceReloadFromDisk = false) {
+      if (forceReloadFromDisk) {
+        document.querySelectorAll('script[data-dynamic-lesson-reload="1"]').forEach((el) => el.remove());
+        if (window.location.protocol !== "file:") {
+          const bust = `?t=${Date.now()}`;
+          await loadScriptDynamic(`${LESSON_DATA_URL}${bust}`);
+          await loadScriptDynamic(`./data/update_lesson_data.js${bust}`);
+        }
+      }
+
+      const raw = window.LESSON_DATA_FILE;
+      if (!raw) {
+        appData.lessons = [];
+        return { loaded: false, count: 0 };
+      }
+
+      const normalized = normalizeSchema(raw);
+      appData.schemaVersion = normalized.schemaVersion;
+      appData.videoDir = normalized.videoDir;
+      appData.videosById = normalized.videosById;
+      appData.lessons = normalized.lessons;
+
+      return { loaded: normalized.lessons.length > 0, count: normalized.lessons.length };
+    }
+
+    function tryNextVideoCandidate() {
+      const candidate = state.candidateSources[state.candidateIndex];
+      if (!candidate) {
+        const triedList = state.candidateSources.map((c) => c.src).join(", ");
+        enableFallbackSimulation(
+          `Không tải được video WebM/MP4 (${triedList || state.resolvedSourceLabel}) — đang chạy chế độ mô phỏng.`
+        );
+        return;
+      }
+
+      state.candidateIndex += 1;
+      state.playerMode = "html5";
+      state.resolvedSourceLabel = candidate.src;
+
+      dom.demoFallbackStage.classList.add("hidden");
+      dom.lessonVideo.classList.remove("hidden");
+      dom.lessonVideo.playbackRate = parseFloat(dom.playbackRateSelect.value) || 1;
+      dom.lessonVideo.src = candidate.src;
+      dom.lessonVideo.load();
+    }
+
+    function activateLessonVideoSource() {
+      clearInterval(state.fallbackIntervalId);
+      state.fallbackIntervalId = null;
+
+      state.hasRealMetadataDuration = false;
+      state.duration = 0;
+      dom.durationTimeLabel.textContent = "--:--";
+
+      const meta = appData.videosById[ACTIVE_LESSON.videoId] || ACTIVE_LESSON.video || {};
+      state.candidateSources = buildVideoSourceCandidates(appData.videoDir, meta, currentLessonIndex);
+      state.candidateIndex = 0;
+      tryNextVideoCandidate();
+    }
+
+    function enableFallbackSimulation(reasonText) {
+      clearInterval(state.fallbackIntervalId);
+      state.fallbackIntervalId = null;
+      state.isPlaying = false;
+      updatePlayButtonUI();
+
+      state.playerMode = "simulation";
+      if (!state.hasRealMetadataDuration || state.duration <= 0) {
+        const chapters = getEffectiveChapters(ACTIVE_LESSON);
+        const maxChapterSec = Math.max(0, ...Object.values(chapters).map((v) => Number(v) || 0));
+        state.duration = maxChapterSec > 0 ? Math.max(maxChapterSec + 30, DEFAULT_FALLBACK_DURATION) : DEFAULT_FALLBACK_DURATION;
+      }
+
+      dom.lessonVideo.classList.add("hidden");
+      dom.demoFallbackStage.classList.remove("hidden");
+      dom.durationTimeLabel.textContent = formatTime(state.duration);
+      if (dom.demoSourceHint) {
+        const tried = state.candidateSources.map((c) => `${c.format.toUpperCase()}: ${c.src}`).join(" | ");
+        dom.demoSourceHint.textContent = `Đã thử (ưu tiên WebM → MP4): ${tried || state.resolvedSourceLabel || "Chưa có đường dẫn"}`;
+      }
+      renderCheckpointMarkers();
+      renderCheckpointSidebarCards();
+      updateProgressUI();
+      showBanner(reasonText, "warning");
+    }
+
+    function updateLoginButtonUI() {
+      if (state.loggedInUser) {
+        dom.loginBtnText.textContent = state.loggedInUser;
+        dom.loginBtn.title = `Đã đăng nhập: ${state.loggedInUser}`;
+        dom.logoutBtn.classList.remove("hidden");
+      } else {
+        dom.loginBtnText.textContent = "Đăng nhập";
+        dom.loginBtn.title = "Đăng nhập tài khoản học viên";
+        dom.logoutBtn.classList.add("hidden");
+      }
+    }
+
+    function openLoginModal() {
+      pauseLesson();
+      toggleLessonMenu(false);
+      dom.loginModal.classList.remove("hidden");
+      if (state.loggedInUser) {
+        dom.loginUsernameInput.value = state.loggedInUser;
+      }
+      dom.loginPasswordInput.value = "";
+      dom.logoutBtn.classList.toggle("hidden", !state.loggedInUser);
+      dom.loginUsernameInput.focus();
+    }
+
+    function closeLoginModal() {
+      dom.loginModal.classList.add("hidden");
+    }
+
+    function buildLessonDropdownMenu() {
+      const total = appData.lessons.length;
+      dom.lessonCountPill.textContent = String(total);
+      dom.dropdownTotalCount.textContent = `${total} bài`;
+      dom.lessonMenuItems.innerHTML = "";
+      lessonMenuButtons = [];
+
+      appData.lessons.forEach((lesson, idx) => {
+        const qCount = Array.isArray(lesson.checkpoints) ? lesson.checkpoints.length : 0;
+        const topicTitle = formatLessonTopic(lesson.title);
+        const itemBtn = document.createElement("button");
+        itemBtn.type = "button";
+        itemBtn.setAttribute("role", "menuitem");
+        itemBtn.dataset.lessonIndex = String(idx);
+        itemBtn.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold lesson-label text-cyan-400 shrink-0">
+                ${escapeHtml(lesson.shortLabel)}
+              </span>
+              <span class="text-xs sm:text-sm font-semibold truncate">
+                ${escapeHtml(topicTitle)}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5 truncate">
+              ${qCount} câu hỏi • WebM/MP4 (${escapeHtml(lesson.video.src)})
+            </p>
+          </div>
+          <span class="lesson-status text-xs text-slate-500 shrink-0 mt-0.5">→</span>
+        `;
+
+        itemBtn.addEventListener("click", () => {
+          selectLesson(idx);
+          toggleLessonMenu(false);
+        });
+
+        dom.lessonMenuItems.appendChild(itemBtn);
+        lessonMenuButtons.push(itemBtn);
+      });
+
+      syncLessonMenuSelection();
+    }
+
+    function syncLessonMenuSelection() {
+      lessonMenuButtons.forEach((btn, idx) => {
+        const isSelected = idx === currentLessonIndex;
+        btn.className = `w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-start justify-between gap-3 cursor-pointer ${
+          isSelected
+            ? "bg-indigo-600/25 border border-indigo-400/50 text-white"
+            : "hover:bg-slate-800 border border-transparent text-slate-200"
+        }`;
+
+        const labelEl = btn.querySelector(".lesson-label");
+        if (labelEl) {
+          labelEl.className = `text-xs font-extrabold lesson-label shrink-0 ${isSelected ? "text-indigo-300" : "text-cyan-400"}`;
+        }
+
+        const statusEl = btn.querySelector(".lesson-status");
+        if (statusEl) {
+          if (isSelected) {
+            statusEl.className = "lesson-status text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 shrink-0 mt-0.5";
+            statusEl.textContent = "Đang học";
+          } else {
+            statusEl.className = "lesson-status text-xs text-slate-500 shrink-0 mt-0.5";
+            statusEl.textContent = "→";
+          }
+        }
+      });
+    }
+
+    function toggleLessonMenu(forceOpen = null) {
+      if (!dom.lessonDropdownMenu || !dom.lessonMenuToggleBtn) return;
+      const isCurrentlyOpen = !dom.lessonDropdownMenu.classList.contains("hidden");
+      const nextOpen = forceOpen !== null ? forceOpen : !isCurrentlyOpen;
+
+      if (nextOpen) {
+        syncLessonMenuSelection();
+        dom.lessonDropdownMenu.classList.remove("hidden");
+        if (window.innerWidth < 640) {
+          const btnRect = dom.lessonMenuToggleBtn.getBoundingClientRect();
+          dom.lessonDropdownMenu.style.top = `${Math.round(btnRect.bottom + 8)}px`;
+        } else {
+          dom.lessonDropdownMenu.style.top = "";
+        }
+      } else {
+        dom.lessonDropdownMenu.classList.add("hidden");
+        dom.lessonDropdownMenu.style.top = "";
+      }
+
+      dom.lessonMenuToggleBtn.setAttribute("aria-expanded", String(nextOpen));
+      if (dom.lessonMenuChevron) {
+        dom.lessonMenuChevron.classList.toggle("rotate-180", nextOpen);
+      }
+    }
+
+    function selectLesson(index) {
+      if (index < 0 || index >= appData.lessons.length) return;
+
+      pauseLesson();
+      dom.questionOverlay.classList.add("hidden");
+
+      currentLessonIndex = index;
+      ACTIVE_LESSON = appData.lessons[currentLessonIndex];
+
+      state.activeCheckpointId = null;
+      state.completedCheckpointIds.clear();
+      state.wrongCheckpointIds.clear();
+      state.lastTriggeredCheckpointId = null;
+      state.isRewindingAfterWrong = false;
+      state.currentTime = 0;
+      state.maxWatchedTime = 0;
+
+      initializeLesson();
+      seekOrSetTime(0, true, { allowRewindPastWatched: true, bypassSeekGuard: true });
+    }
+
+    function initializeLesson() {
+      ACTIVE_LESSON = appData.lessons[currentLessonIndex] || appData.lessons[0] || null;
+      if (!ACTIVE_LESSON) {
+        dom.activeLessonCodeBadge.textContent = "—";
+        dom.selectedLessonTitleDisplay.textContent = "Chưa có dữ liệu bài học";
+        dom.selectedLessonMeta.textContent = "Bấm Update data để tải lại";
+        dom.lessonCountPill.textContent = "0";
+        dom.dropdownTotalCount.textContent = "0 bài";
+        dom.lessonMenuItems.innerHTML = `<div class="px-3 py-3 text-xs text-slate-400">Chưa nạp được dữ liệu từ ${LESSON_DATA_URL}.</div>`;
+        dom.checkpointCardsList.innerHTML = `<div class="rounded-xl p-4 border border-slate-800 bg-slate-950/60 text-xs text-slate-400">Chưa có câu hỏi.</div>`;
+        dom.checkpointMarkersContainer.innerHTML = "";
+        dom.completedCountBadge.textContent = "0 / 0 hoàn thành";
+        dom.schemaFileLabel.textContent = LESSON_DATA_URL;
+        dom.lessonDataPreviewCode.textContent = "// Chưa có dữ liệu được nạp.";
+        updateProgressUI();
+        return;
+      }
+
+      dom.activeLessonCodeBadge.textContent = ACTIVE_LESSON.shortLabel;
+      dom.selectedLessonTitleDisplay.textContent = formatLessonTopic(ACTIVE_LESSON.title);
+      dom.selectedLessonMeta.textContent = `Schema v${appData.schemaVersion} • ${ACTIVE_LESSON.checkpoints.length} câu hỏi`;
+
+      dom.schemaFileLabel.textContent = `${LESSON_DATA_URL} → ${ACTIVE_LESSON.id}`;
+      dom.lessonDataPreviewCode.textContent = JSON.stringify(
+        {
+          schemaVersion: appData.schemaVersion,
+          assets: {
+            videoDir: appData.videoDir,
+            videos: { [ACTIVE_LESSON.videoId]: appData.videosById[ACTIVE_LESSON.videoId] || ACTIVE_LESSON.video }
+          },
+          lesson: ACTIVE_LESSON
+        },
+        null,
+        2
+      );
+
+      activateLessonVideoSource();
+      syncLessonMenuSelection();
+      renderCheckpointMarkers();
+      renderCheckpointSidebarCards();
+      updateProgressUI();
+      updateCompletedCounter();
+    }
+
+    async function playLesson() {
+      if (state.activeCheckpointId !== null) return;
+
+      state.isPlaying = true;
+      updatePlayButtonUI();
+
+      if (state.playerMode === "simulation") {
+        clearInterval(state.fallbackIntervalId);
+        const rate = parseFloat(dom.playbackRateSelect.value) || 1;
+        state.fallbackIntervalId = setInterval(() => {
+          if (!state.isPlaying || state.activeCheckpointId !== null) return;
+          const nextTime = state.currentTime + 0.25 * rate;
+          if (nextTime >= state.duration) {
+            state.currentTime = state.duration;
+            state.maxWatchedTime = Math.max(state.maxWatchedTime, state.duration);
+            updateProgressUI();
+            checkCheckpointTrigger(state.currentTime);
+            if (state.activeCheckpointId === null) {
+              pauseLesson();
+            }
+          } else {
+            seekOrSetTime(nextTime, false, { recordWatched: true });
+          }
+        }, 250);
+        return;
+      }
+
+      try {
+        dom.lessonVideo.playbackRate = parseFloat(dom.playbackRateSelect.value) || 1;
+        await dom.lessonVideo.play();
+      } catch (_) {
+        if (state.candidateIndex < state.candidateSources.length) {
+          tryNextVideoCandidate();
+        } else {
+          enableFallbackSimulation(
+            "Không thể phát video WebM/MP4 — chuyển sang đồng hồ thời gian thực mô phỏng."
+          );
+        }
+      }
+    }
+
+    function pauseLesson() {
+      state.isPlaying = false;
+      updatePlayButtonUI();
+
+      if (state.playerMode === "simulation") {
+        clearInterval(state.fallbackIntervalId);
+        state.fallbackIntervalId = null;
+      } else if (!dom.lessonVideo.paused) {
+        dom.lessonVideo.pause();
+      }
+    }
+
+    function seekOrSetTime(targetSeconds, syncVideoElement = true, options = {}) {
+      const {
+        recordWatched = false,
+        allowRewindPastWatched = false,
+        bypassSeekGuard = false
+      } = options;
+
+      const effectiveDur = state.duration > 0 ? state.duration : DEFAULT_FALLBACK_DURATION;
+      let clamped = Math.max(0, Math.min(targetSeconds, effectiveDur));
+
+      if (!recordWatched && !bypassSeekGuard) {
+        const maxAllowed = getMaxAllowedSeekTime();
+        if (clamped > maxAllowed + 0.05) {
+          clamped = maxAllowed;
+          showBanner(
+            "Đã chặn tua vượt mức! Bạn cần xem tuần tự và trả lời đúng các mốc câu hỏi để học tiếp.",
+            "warning"
+          );
+          syncVideoElement = true;
+        }
+      }
+
+      if (recordWatched && clamped > state.currentTime && clamped - state.currentTime <= 1.8) {
+        state.maxWatchedTime = Math.max(state.maxWatchedTime, clamped);
+      } else if (!allowRewindPastWatched && clamped > state.maxWatchedTime) {
+        state.maxWatchedTime = clamped;
+      }
+
+      state.currentTime = clamped;
+
+      const checkpoints = getResolvedCheckpoints();
+      if (state.lastTriggeredCheckpointId !== null) {
+        const cp = checkpoints.find((c) => c.id === state.lastTriggeredCheckpointId);
+        if (cp && clamped < cp.resolvedPauseAt - 0.35) {
+          state.lastTriggeredCheckpointId = null;
+        }
+      }
+
+      if (syncVideoElement && state.playerMode === "html5" && Number.isFinite(dom.lessonVideo.duration) && dom.lessonVideo.duration > 0) {
+        state.isEnforcingSeek = true;
+        dom.lessonVideo.currentTime = clamped;
+        setTimeout(() => { state.isEnforcingSeek = false; }, 50);
+      }
+
+      updateProgressUI();
+      checkCheckpointTrigger(clamped);
+    }
+
+    function checkCheckpointTrigger(currentSec) {
+      if (!state.isPlaying || state.activeCheckpointId !== null) return;
+      const checkpoints = getResolvedCheckpoints();
+
+      for (const cp of checkpoints) {
+        if (state.completedCheckpointIds.has(cp.id)) continue;
+
+        const upperBound = cp.resolvedPauseAt + 2.0;
+        if (
+          currentSec >= cp.resolvedPauseAt &&
+          currentSec <= upperBound &&
+          state.lastTriggeredCheckpointId !== cp.id
+        ) {
+          state.lastTriggeredCheckpointId = cp.id;
+          state.maxWatchedTime = Math.max(state.maxWatchedTime, cp.resolvedPauseAt);
+          pauseLesson();
+          openQuestionModal(cp.id);
+          break;
+        }
+      }
+    }
+
+    function openQuestionModal(cpId) {
+      const checkpoints = getResolvedCheckpoints();
+      const cp = checkpoints.find((c) => c.id === cpId);
+      if (!cp) return;
+
+      pauseLesson();
+      state.activeCheckpointId = cp.id;
+      state.isRewindingAfterWrong = false;
+
+      const codeLabel = cp.code ? `${cp.code} • ` : "";
+      dom.modalCheckpointBadge.textContent = `${cp.displayTitle} • ${codeLabel}${formatTime(cp.resolvedPauseAt)}`;
+      dom.modalRewindInfo.textContent = `Sai sẽ tua lại mốc ${formatTime(cp.resolvedRewindTo)}`;
+      dom.modalQuestionText.textContent = cp.question;
+
+      dom.modalFeedbackBox.className = "hidden mt-4 rounded-xl p-3.5 text-xs sm:text-sm border leading-relaxed";
+      dom.modalFeedbackBox.innerHTML = "";
+
+      dom.modalOptionsList.innerHTML = "";
+      const labels = ["A", "B", "C", "D", "E", "F"];
+
+      (cp.options || []).forEach((optionText, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "w-full text-left p-3.5 rounded-xl bg-slate-800/90 hover:bg-indigo-600/25 border border-slate-700 hover:border-indigo-400/60 text-slate-100 transition flex items-start gap-3 group cursor-pointer";
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg bg-slate-700 group-hover:bg-indigo-500 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition">
+            ${labels[optIdx] || optIdx + 1}
+          </span>
+          <span class="text-xs sm:text-sm font-medium leading-snug">${escapeHtml(optionText)}</span>
+        `;
+        btn.addEventListener("click", () => handleSelectAnswer(cp.id, optIdx, btn));
+        dom.modalOptionsList.appendChild(btn);
+      });
+
+      dom.questionOverlay.classList.remove("hidden");
+      renderCheckpointMarkers();
+      renderCheckpointSidebarCards();
+    }
+
+    function handleSelectAnswer(cpId, selectedOptionIndex, clickedBtn) {
+      if (state.isRewindingAfterWrong) return;
+
+      const checkpoints = getResolvedCheckpoints();
+      const cpIndex = checkpoints.findIndex((c) => c.id === cpId);
+      const cp = checkpoints[cpIndex];
+      if (!cp) return;
+
+      const allOptionBtns = dom.modalOptionsList.querySelectorAll("button");
+      allOptionBtns.forEach((b) => {
+        b.disabled = true;
+        b.classList.remove("hover:bg-indigo-600/25", "hover:border-indigo-400/60");
+        b.classList.add("opacity-75", "cursor-not-allowed");
+      });
+
+      const isCorrect = selectedOptionIndex === cp.correctIndex;
+
+      if (isCorrect) {
+        clickedBtn.classList.remove("opacity-75", "bg-slate-800/90", "border-slate-700");
+        clickedBtn.classList.add("opacity-100", "bg-emerald-950/70", "border-emerald-400", "text-emerald-100");
+
+        state.completedCheckpointIds.add(cp.id);
+        state.wrongCheckpointIds.delete(cp.id);
+        state.maxWatchedTime = Math.max(state.maxWatchedTime, cp.resolvedPauseAt + 0.5);
+        updateCompletedCounter();
+        renderCheckpointMarkers();
+        renderCheckpointSidebarCards();
+        updateProgressUI();
+
+        const isLastQuestion = cpIndex === checkpoints.length - 1;
+        dom.modalFeedbackBox.className =
+          "mt-4 rounded-xl p-3.5 text-xs sm:text-sm border leading-relaxed bg-emerald-950/70 border-emerald-500/40 text-emerald-200";
+        dom.modalFeedbackBox.innerHTML = `
+          <div class="font-bold mb-1">✓ ${escapeHtml(cp.feedback.correct)} ${isLastQuestion ? "Đã hoàn thành câu hỏi cuối bài!" : "Đã mở khóa đoạn tiếp theo..."}</div>
+        `;
+
+        setTimeout(() => {
+          dom.questionOverlay.classList.add("hidden");
+          state.activeCheckpointId = null;
+          renderCheckpointMarkers();
+          renderCheckpointSidebarCards();
+          if (!isLastQuestion && state.currentTime < state.duration - 0.1) {
+            playLesson();
+          }
+        }, 1150);
+      } else {
+        state.isRewindingAfterWrong = true;
+        clickedBtn.classList.remove("opacity-75", "bg-slate-800/90", "border-slate-700");
+        clickedBtn.classList.add("opacity-100", "bg-rose-950/70", "border-rose-400", "text-rose-100");
+
+        state.wrongCheckpointIds.add(cp.id);
+        renderCheckpointMarkers();
+        renderCheckpointSidebarCards();
+
+        dom.modalFeedbackBox.className =
+          "mt-4 rounded-xl p-3.5 text-xs sm:text-sm border leading-relaxed bg-rose-950/70 border-rose-500/40 text-rose-200";
+        dom.modalFeedbackBox.innerHTML = `
+          <div class="font-bold mb-1">↺ ${escapeHtml(cp.feedback.wrong)}</div>
+          <div class="text-xs opacity-90">Tua lại mốc ${formatTime(cp.resolvedRewindTo)}</div>
+        `;
+
+        setTimeout(() => {
+          dom.questionOverlay.classList.add("hidden");
+          state.activeCheckpointId = null;
+          state.isRewindingAfterWrong = false;
+          state.lastTriggeredCheckpointId = null;
+
+          seekOrSetTime(cp.resolvedRewindTo, true, { allowRewindPastWatched: true });
+          renderCheckpointMarkers();
+          renderCheckpointSidebarCards();
+          playLesson();
+        }, 2100);
+      }
+    }
+
+    function updateProgressUI() {
+      const effectiveDur = state.duration > 0 ? state.duration : DEFAULT_FALLBACK_DURATION;
+      const pct = Math.min(100, Math.max(0, (state.currentTime / effectiveDur) * 100));
+      const maxAllowed = getMaxAllowedSeekTime();
+      const allowedPct = Math.min(100, Math.max(0, (maxAllowed / effectiveDur) * 100));
+
+      dom.progressFill.style.width = `${pct}%`;
+      if (dom.allowedSeekFill) {
+        dom.allowedSeekFill.style.width = `${allowedPct}%`;
+      }
+      dom.progressTrack.setAttribute("aria-valuenow", Math.round(pct));
+
+      const formattedCur = formatTime(state.currentTime);
+      const formattedDur = state.duration > 0 ? formatTime(state.duration) : "--:--";
+      dom.currentTimeLabel.textContent = formattedCur;
+      dom.durationTimeLabel.textContent = formattedDur;
+      dom.demoClockBadge.textContent = `${formattedCur} / ${formattedDur}`;
+
+      if (state.playerMode === "simulation") {
+        const checkpoints = getResolvedCheckpoints();
+        const currentCp = checkpoints.find((c) => state.currentTime < c.resolvedPauseAt);
+        if (currentCp) {
+          dom.demoSceneTitle.textContent = `Đang xem đoạn hướng tới: ${currentCp.displayTitle}`;
+          dom.demoSceneSubtitle.textContent = `Video sẽ tự động dừng tại mốc ${formatTime(currentCp.resolvedPauseAt)}. Nếu sai sẽ tua về ${formatTime(currentCp.resolvedRewindTo)}.`;
+        } else {
+          dom.demoSceneTitle.textContent = "Đoạn cuối bài giảng";
+          dom.demoSceneSubtitle.textContent = "Bạn đã đi qua các mốc thời gian chính. Có thể bấm 'Làm lại' để bắt đầu từ đầu.";
+        }
+      }
+    }
+
+    function updatePlayButtonUI() {
+      if (state.isPlaying) {
+        dom.playIcon.classList.add("hidden");
+        dom.pauseIcon.classList.remove("hidden");
+        dom.playPauseText.textContent = "Tạm dừng";
+      } else {
+        dom.playIcon.classList.remove("hidden");
+        dom.pauseIcon.classList.add("hidden");
+        dom.playPauseText.textContent = "Phát bài giảng";
+      }
+    }
+
+    function updateCompletedCounter() {
+      const total = getResolvedCheckpoints().length;
+      dom.completedCountBadge.textContent = `${state.completedCheckpointIds.size} / ${total} hoàn thành`;
+    }
+
+    function renderCheckpointMarkers() {
+      dom.checkpointMarkersContainer.innerHTML = "";
+      if (state.duration <= 0) return;
+      const checkpoints = getResolvedCheckpoints();
+
+      checkpoints.forEach((cp) => {
+        const leftPct = Math.min(98.5, Math.max(1.5, (cp.resolvedPauseAt / state.duration) * 100));
+        let colorClass = "bg-amber-400 ring-amber-200/50";
+        if (state.completedCheckpointIds.has(cp.id)) {
+          colorClass = "bg-emerald-400 ring-emerald-200/50";
+        } else if (state.wrongCheckpointIds.has(cp.id)) {
+          colorClass = "bg-rose-400 ring-rose-200/50";
+        }
+
+        const marker = document.createElement("div");
+        marker.className = `absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full ${colorClass} ring-2 shadow transition-transform`;
+        marker.style.left = `${leftPct}%`;
+        marker.title = `${cp.displayTitle} — Dừng tại ${formatTime(cp.resolvedPauseAt)}, sai tua về ${formatTime(cp.resolvedRewindTo)}`;
+        dom.checkpointMarkersContainer.appendChild(marker);
+      });
+    }
+
+    function renderCheckpointSidebarCards() {
+      dom.checkpointCardsList.innerHTML = "";
+      const checkpoints = getResolvedCheckpoints();
+
+      checkpoints.forEach((cp) => {
+        const isDone = state.completedCheckpointIds.has(cp.id);
+        const isWrong = state.wrongCheckpointIds.has(cp.id);
+        const isActive = state.activeCheckpointId === cp.id;
+
+        let statusBadge = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Chờ kiểm tra</span>`;
+        if (isDone) {
+          statusBadge = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">Đã đúng ✓</span>`;
+        } else if (isActive) {
+          statusBadge = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40 shrink-0">Đang trả lời</span>`;
+        } else if (isWrong) {
+          statusBadge = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">Đang xem lại</span>`;
+        }
+
+        const card = document.createElement("div");
+        card.className = `rounded-xl p-3.5 border transition ${
+          isActive
+            ? "bg-indigo-950/40 border-indigo-400/60"
+            : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-bold text-white">${escapeHtml(cp.displayTitle)}</span>
+            ${statusBadge}
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            ${escapeHtml(cp.question)}
+          </p>
+        `;
+
+        dom.checkpointCardsList.appendChild(card);
+      });
+    }
+
+    function resetAllProgress() {
+      pauseLesson();
+      dom.questionOverlay.classList.add("hidden");
+      state.activeCheckpointId = null;
+      state.completedCheckpointIds.clear();
+      state.wrongCheckpointIds.clear();
+      state.lastTriggeredCheckpointId = null;
+      state.isRewindingAfterWrong = false;
+      state.maxWatchedTime = 0;
+
+      seekOrSetTime(0, true, { allowRewindPastWatched: true, bypassSeekGuard: true });
+      updateCompletedCounter();
+      renderCheckpointMarkers();
+      renderCheckpointSidebarCards();
+      showBanner("Đã đặt lại toàn bộ câu hỏi, giới hạn tua và đưa bài giảng về 00:00.", "info");
+    }
+
+    async function reloadAllDataFromSource(isManual = false) {
+      const btnText = document.getElementById("updateDataText");
+      const btnIcon = document.getElementById("updateDataIcon");
+      if (dom.tabSchemaBtn) dom.tabSchemaBtn.disabled = true;
+      if (btnText) btnText.textContent = "Đang tải...";
+      if (btnIcon) btnIcon.classList.add("animate-spin");
+
+      try {
+        pauseLesson();
+        dom.questionOverlay.classList.add("hidden");
+        state.activeCheckpointId = null;
+        state.completedCheckpointIds.clear();
+        state.wrongCheckpointIds.clear();
+        state.lastTriggeredCheckpointId = null;
+        state.isRewindingAfterWrong = false;
+        state.currentTime = 0;
+        state.maxWatchedTime = 0;
+
+        const res = await loadDataFromSource(isManual);
+        buildLessonDropdownMenu();
+        currentLessonIndex = 0;
+        initializeLesson();
+
+        if (res.loaded) {
+          const note = isManual && window.location.protocol === "file:"
+            ? " (Đang mở qua file://: nhấn Ctrl+R nếu vừa sửa file trên đĩa.)"
+            : "";
+          showBanner(`Đã nạp ${res.count} bài học từ ${LESSON_DATA_URL} (schema v${appData.schemaVersion}).${note}`, note ? "warning" : "success");
+        } else {
+          showBanner(`Không tìm thấy dữ liệu trong ${LESSON_DATA_URL}.`, "error");
+        }
+      } finally {
+        if (dom.tabSchemaBtn) dom.tabSchemaBtn.disabled = false;
+        if (btnText) btnText.textContent = "Update data";
+        if (btnIcon) btnIcon.classList.remove("animate-spin");
+      }
+    }
+
+    function switchTab(tabName) {
+      const isPlayer = tabName === "player";
+      dom.playerSection.classList.toggle("hidden", !isPlayer);
+      dom.schemaSection.classList.toggle("hidden", isPlayer);
+
+      dom.tabPlayerBtn.setAttribute("aria-selected", String(isPlayer));
+      dom.tabSchemaBtn.setAttribute("aria-selected", String(!isPlayer));
+
+      if (isPlayer) {
+        dom.tabPlayerBtn.className =
+          "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition cursor-pointer";
+        dom.tabSchemaBtn.className =
+          "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer";
+      } else {
+        pauseLesson();
+        dom.tabSchemaBtn.className =
+          "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition cursor-pointer";
+        dom.tabPlayerBtn.className =
+          "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer";
+      }
+    }
+
+    function bindEvents() {
+      dom.loginBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openLoginModal();
+      });
+
+      dom.closeLoginModalBtn.addEventListener("click", closeLoginModal);
+      dom.cancelLoginBtn.addEventListener("click", closeLoginModal);
+
+      dom.loginModal.addEventListener("click", (e) => {
+        if (e.target === dom.loginModal) closeLoginModal();
+      });
+
+      dom.loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const username = dom.loginUsernameInput.value.trim();
+        if (!username) return;
+        state.loggedInUser = username;
+        updateLoginButtonUI();
+        closeLoginModal();
+        showBanner(`Đã đăng nhập thành công: ${username}.`, "success");
+      });
+
+      dom.logoutBtn.addEventListener("click", () => {
+        const previousUser = state.loggedInUser;
+        state.loggedInUser = "";
+        dom.loginUsernameInput.value = "";
+        dom.loginPasswordInput.value = "";
+        updateLoginButtonUI();
+        closeLoginModal();
+        showBanner(`Đã đăng xuất khỏi tài khoản ${previousUser || "học viên"}.`, "info");
+      });
+
+      dom.tabPlayerBtn.addEventListener("click", () => switchTab("player"));
+      dom.tabSchemaBtn.addEventListener("click", () => reloadAllDataFromSource(true));
+
+      dom.lessonVideo.addEventListener("loadedmetadata", () => {
+        if (state.playerMode !== "html5") return;
+        if (Number.isFinite(dom.lessonVideo.duration) && dom.lessonVideo.duration > 0) {
+          state.duration = dom.lessonVideo.duration;
+          state.hasRealMetadataDuration = true;
+          dom.durationTimeLabel.textContent = formatTime(state.duration);
+          renderCheckpointMarkers();
+          renderCheckpointSidebarCards();
+          updateProgressUI();
+        }
+      });
+
+      dom.lessonVideo.addEventListener("canplay", () => {
+        if (state.playerMode === "html5" && state.isPlaying && dom.lessonVideo.paused && state.activeCheckpointId === null) {
+          dom.lessonVideo.play().catch(() => {});
+        }
+      });
+
+      dom.lessonVideo.addEventListener("seeking", () => {
+        if (state.playerMode !== "html5" || state.isEnforcingSeek) return;
+        const actualTime = dom.lessonVideo.currentTime || 0;
+        const maxAllowed = getMaxAllowedSeekTime();
+        if (actualTime > maxAllowed + 0.15) {
+          dom.lessonVideo.currentTime = maxAllowed;
+          state.currentTime = maxAllowed;
+          updateProgressUI();
+          showBanner(`Không thể tua vượt quá ${formatTime(maxAllowed)} khi chưa hoàn thành câu hỏi mốc.`, "warning");
+        }
+      });
+
+      dom.lessonVideo.addEventListener("timeupdate", () => {
+        if (state.playerMode !== "html5" || state.isEnforcingSeek) return;
+        const newTime = dom.lessonVideo.currentTime || 0;
+        const delta = newTime - state.currentTime;
+        if (delta > 0 && delta <= 1.5) {
+          state.maxWatchedTime = Math.max(state.maxWatchedTime, newTime);
+        }
+        state.currentTime = newTime;
+        updateProgressUI();
+        renderCheckpointSidebarCards();
+        checkCheckpointTrigger(state.currentTime);
+      });
+
+      dom.lessonVideo.addEventListener("play", () => {
+        if (state.playerMode !== "html5") return;
+        if (state.activeCheckpointId !== null) {
+          dom.lessonVideo.pause();
+          return;
+        }
+        state.isPlaying = true;
+        updatePlayButtonUI();
+      });
+
+      dom.lessonVideo.addEventListener("pause", () => {
+        if (state.playerMode === "html5" && state.activeCheckpointId === null) {
+          state.isPlaying = false;
+          updatePlayButtonUI();
+        }
+      });
+
+      dom.lessonVideo.addEventListener("ended", () => {
+        if (state.playerMode !== "html5") return;
+        state.maxWatchedTime = Math.max(state.maxWatchedTime, state.duration);
+        state.currentTime = state.duration;
+        updateProgressUI();
+        checkCheckpointTrigger(state.duration);
+        if (state.activeCheckpointId === null) {
+          state.isPlaying = false;
+          updatePlayButtonUI();
+        }
+      });
+
+      dom.lessonVideo.addEventListener("error", () => {
+        if (state.playerMode !== "html5") return;
+        if (state.candidateIndex < state.candidateSources.length) {
+          tryNextVideoCandidate();
+          return;
+        }
+        const triedList = state.candidateSources.map((c) => c.src).join(", ");
+        enableFallbackSimulation(`Không tải được video WebM/MP4 (${triedList || state.resolvedSourceLabel}) — đang chạy chế độ mô phỏng.`);
+      });
+
+      dom.playPauseBtn.addEventListener("click", () => {
+        if (state.activeCheckpointId !== null) return;
+        state.isPlaying ? pauseLesson() : playLesson();
+      });
+
+      dom.muteBtn.addEventListener("click", () => {
+        const nextMuted = !dom.lessonVideo.muted;
+        dom.lessonVideo.muted = nextMuted;
+        dom.volumeOnIcon.classList.toggle("hidden", nextMuted);
+        dom.volumeOffIcon.classList.toggle("hidden", !nextMuted);
+        dom.volumeSlider.value = nextMuted ? "0" : String(dom.lessonVideo.volume);
+      });
+
+      dom.volumeSlider.addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value) || 0;
+        dom.lessonVideo.volume = val;
+        dom.lessonVideo.muted = val === 0;
+        dom.volumeOnIcon.classList.toggle("hidden", val === 0);
+        dom.volumeOffIcon.classList.toggle("hidden", val > 0);
+      });
+
+      dom.playbackRateSelect.addEventListener("change", (e) => {
+        const rate = parseFloat(e.target.value) || 1;
+        dom.lessonVideo.playbackRate = rate;
+        if (state.playerMode === "simulation" && state.isPlaying) {
+          pauseLesson();
+          playLesson();
+        }
+      });
+
+      dom.fullscreenBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        toggleFullscreen();
+      });
+
+      ["fullscreenchange", "webkitfullscreenchange", "msfullscreenchange"].forEach((evt) => {
+        document.addEventListener(evt, () => {
+          if (isNativeFullscreen()) state.isPseudoFullscreen = false;
+          syncFullscreenUI();
+        });
+      });
+
+      dom.progressTrack.addEventListener("click", (e) => {
+        if (state.activeCheckpointId !== null || state.isRewindingAfterWrong) return;
+        const rect = dom.progressTrack.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const effectiveDur = state.duration > 0 ? state.duration : DEFAULT_FALLBACK_DURATION;
+        seekOrSetTime(ratio * effectiveDur, true);
+        renderCheckpointSidebarCards();
+      });
+
+      dom.progressTrack.addEventListener("keydown", (e) => {
+        if (state.activeCheckpointId !== null || state.isRewindingAfterWrong) return;
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          seekOrSetTime(state.currentTime + 5, true);
+          renderCheckpointSidebarCards();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          seekOrSetTime(state.currentTime - 5, true, { allowRewindPastWatched: true });
+          renderCheckpointSidebarCards();
+        }
+      });
+
+      dom.resetProgressBtn.addEventListener("click", resetAllProgress);
+
+      dom.lessonMenuToggleBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleLessonMenu();
+      });
+
+      dom.lessonDropdownMenu.addEventListener("click", (e) => e.stopPropagation());
+
+      document.addEventListener("click", (e) => {
+        if (dom.lessonMenuWrapper && !dom.lessonMenuWrapper.contains(e.target)) {
+          toggleLessonMenu(false);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const tag = e.target && e.target.tagName;
+        const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+
+        if (e.key === "Escape") {
+          if (state.isPseudoFullscreen) {
+            state.isPseudoFullscreen = false;
+            syncFullscreenUI();
+            return;
+          }
+          toggleLessonMenu(false);
+          closeLoginModal();
+          return;
+        }
+
+        if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "f") {
+          if (!dom.playerSection.classList.contains("hidden")) {
+            e.preventDefault();
+            toggleFullscreen();
+          }
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (!dom.lessonDropdownMenu.classList.contains("hidden")) {
+          toggleLessonMenu(true);
+        }
+      });
+
+      dom.copyConfigBtn.addEventListener("click", async () => {
+        const payload = JSON.stringify(ACTIVE_LESSON, null, 2);
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(payload);
+            dom.copyConfigText.textContent = "Đã sao chép!";
+            setTimeout(() => {
+              dom.copyConfigText.textContent = "Sao chép JSON bài học";
+            }, 1800);
+          }
+        } catch (_) {
+          showBanner("Không thể sao chép tự động, bạn có thể bôi đen mã bên dưới.", "warning");
+        }
+      });
+
+      dom.closeBannerBtn.addEventListener("click", hideBanner);
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      bindEvents();
+      updateLoginButtonUI();
+      syncFullscreenUI();
+      await reloadAllDataFromSource(false);
+    });
+  </script>
+</body>
+</html>
