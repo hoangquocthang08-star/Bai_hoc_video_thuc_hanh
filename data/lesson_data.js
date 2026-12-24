@@ -4,8 +4,8 @@ window.LESSON_DATA_FILE = {
     "videoDir": "./data/video",
     "videos": {
       "bai-1": {
-        "file": "lesson_1.webm",
-        "format": "webm"
+        "file": "lesson_1.WEBM",
+        "format": "WEBM"
       }
     }
   },
