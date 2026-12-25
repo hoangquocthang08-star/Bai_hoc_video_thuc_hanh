@@ -1,3 +1,2551 @@
+
+Gemini
+Cuộc trò chuyện mới
+Thư viện
+Đã lên lịch
+Tuỳ chỉnh
+
+Hiện thêm
+Sổ ghi chú mới
+Lỗi giới hạn ảnh
+Ý Nghĩa Sức Khỏe Loại 4
+Tạo mã QR
+Sửa code HTML
+Gia Công Cốt Thép
+Đo đạc thép chờ
+Vẽ cốt thép cột
+Dựng Hình Cốt Thép Chờ
+Điều kiện học chuyển tiếp
+Trình Quản Lý Lesson Data
+Tối ưu hóa dữ liệu
+Sửa Giao Diện
+Tạo giao diện ghép MP3
+Bổ sung chế độ Read
+Sửa code tô màu
+Ứng dụng nghe tiếng Trung
+Nối cốt thép miền nén
+HSK4 对话转换
+Dịch sang tiêngd Anh: Nước Mỹ và phương tây hô hào dân chủ và nhân quyền cho toàn thế giới, vậy sao
+Nhận biết cống quá tải
+Sức chịu lực cột tròn
+Bài mẫu VSTEP Task 1
+Tra cứu Hoàng Quốc Huy
+Cập nhật cốt thép dầm
+Trò chuyện với Gemini
+WEBM và webm có khác nhau?
+
+Có, khác nhau hoàn toàn khi chạy trên GitHub Pages (vì máy chủ của GitHub Pages chạy trên Linux, có phân biệt chữ HOA và chữ thường):
+
+1. Trong tên file và đường dẫn URL ("file": "lesson_1.webm")
+Trên Windows, lesson_1.WEBM và lesson_1.webm được coi là một.
+
+Nhưng khi đưa lên GitHub Pages, .../lesson_1.WEBM và .../lesson_1.webm là hai đường dẫn khác nhau.
+
+Trên repo của bạn, file đang tên là data/video/lesson_1.webm (chữ thường). Nếu trong code bạn gõ lesson_1.WEBM, GitHub Pages sẽ báo lỗi 404 (không tìm thấy file) và trang web lại nhảy về chế độ mô phỏng.   
+JPG
+
+2. Trong trường "format": "webm"
+Nếu code JS của bạn kiểm tra bằng biểu thức chính quy hoặc viết thường (format.toLowerCase()), "WEBM" hay "webm" đều chạy được.
+
+Tuy nhiên, nếu code ghép trực tiếp chuỗi kiểu `video/${format}` để gán MIME type (video/webm) hoặc so sánh cứng format === "webm", thì viết "WEBM" sẽ bị sai lệch.
+
+Tóm lại: Bạn nên thống nhất dùng chữ thường toàn bộ (lesson_1.webm và "format": "webm") ở cả tên file trên GitHub lẫn trong file dữ liệu JS/JSON để tránh mọi lỗi 404 không đáng có.
+
+window.LESSON_DATA_FILE = {
+
+"schemaVersion": "2.1",
+
+"assets": {
+
+"videoDir": "./data/video",
+
+"videos": {
+
+"bai-1": {
+
+"file": "lesson_1.WEBM",
+
+"format": "WEBM"
+
+}
+
+}
+
+},
+
+"lessons": [
+
+{
+
+"id": "bai-1",
+
+"code": "LESSON_1",
+
+"videoId": "bai-1",
+
+"title": "Công tác gia công và lắp dựng cốt thép cột",
+
+"description": "Gia công, lắp dựng, buộc nối cốt thép cột và kê con kê lớp bảo vệ đúng bản vẽ thiết kế.",
+
+"chapters": {
+
+"P1": 193,
+
+"P2": 239,
+
+"P3": 285,
+
+"P4": 395
+
+},
+
+"checkpoints": [
+
+{
+
+"id": "bai-1-q1",
+
+"pauseAt": 193,
+
+"rewindTo": 0,
+
+"question": "Trong công tác chuẩn bị thi công cốt thép cột, công việc bắt buộc nào cần thực hiện trước khi vận hành?",
+
+"options": [
+
+"Buộc ngay cốt thép đai vào cốt thép chờ",
+
+"Kiểm tra điều kiện an toàn hiện trường và tình trạng vận hành của thiết bị",
+
+"Cắt đồng loạt toàn bộ cốt thép dọc",
+
+"Xếp thép cuộn vào kho"
+
+],
+
+"correctIndex": 1,
+
+"feedback": {
+
+"correct": "Chính xác!",
+
+"wrong": "Chưa đúng! Hãy xem lại phần chuẩn bị và an toàn."
+
+}
+
+},
+
+{
+
+"id": "bai-1-q2",
+
+"pauseAt": 239,
+
+"rewindTo": 190,
+
+"question": "Khi gia công uốn cốt thép dọc cột, yêu cầu nào sau đây đúng với quy chuẩn?",
+
+"options": [
+
+"Uốn nguội đột ngột tại chỗ nối chồng",
+
+"Đảm bảo bán kính uốn và chiều dài neo theo bản vẽ",
+
+"Không cần kiểm tra sai số kích thước",
+
+"Dùng nhiệt khò trực tiếp lên thép dự ứng lực"
+
+],
+
+"correctIndex": 1,
+
+"feedback": {
+
+"correct": "Chính xác!",
+
+"wrong": "Chưa đúng! Xem lại đoạn gia công cốt thép."
+
+}
+
+},
+
+{
+
+"id": "bai-1-q3",
+
+"pauseAt": 285,
+
+"rewindTo": 239,
+
+"question": "Nguyên tắc nào cần tuân thủ khi bố trí mối nối buộc cốt thép cột?",
+
+"options": [
+
+"Tập trung 100% mối nối trên cùng một mặt cắt",
+
+"So le mối nối theo đúng tỷ lệ cho phép và tránh vùng chịu lực lớn",
+
+"Bỏ qua chiều dài nối chồng nếu thép sạch",
+
+"Chỉ buộc ở hai đầu thanh"
+
+],
+
+"correctIndex": 1,
+
+"feedback": {
+
+"correct": "Chính xác!",
+
+"wrong": "Chưa đúng! Xem lại đoạn nối và lắp dựng."
+
+}
+
+},
+
+{
+
+"id": "bai-1-q4",
+
+"pauseAt": 395,
+
+"rewindTo": 285,
+
+"question": "Con kê lớp bảo vệ bê tông có vai trò chính gì trong kết cấu cột?",
+
+"options": [
+
+"Tăng khối lượng bản thân của cột",
+
+"Giữ cố định khoảng cách cốt thép tới ván khuôn để chống ăn mòn và đảm bảo truyền lực",
+
+"Thay thế cốt thép đai",
+
+"Giảm thời gian tháo ván khuôn"
+
+],
+
+"correctIndex": 1,
+
+"feedback": {
+
+"correct": "Chính xác!",
+
+"wrong": "Chưa đúng! Xem lại đoạn kê con kê."
+
+}
+
+}
+
+]
+
+}
+
+]
+
+};
+
+Đoạn bạn vừa dán vẫn đang dùng chữ hoa "lesson_1.WEBM" và "WEBM". Trên GitHub Pages, tên file trong repo của bạn là data/video/lesson_1.webm (chữ thường), nên giữ nguyên chữ hoa sẽ gây lỗi 404.   
+JPG
+
+Dưới đây là bản đã sửa lại cho khớp chữ thường:
+
+JavaScript
+window.LESSON_DATA_FILE = {
+  "schemaVersion": "2.1",
+  "assets": {
+    "videoDir": "./data/video",
+    "videos": {
+      "bai-1": {
+        "file": "lesson_1.webm",
+        "format": "webm"
+      }
+    }
+  },
+  "lessons": [
+    {
+      "id": "bai-1",
+      "code": "LESSON_1",
+      "videoId": "bai-1",
+      "title": "Công tác gia công và lắp dựng cốt thép cột",
+      "description": "Gia công, lắp dựng, buộc nối cốt thép cột và kê con kê lớp bảo vệ đúng bản vẽ thiết kế.",
+      "chapters": {
+        "P1": 193,
+        "P2": 239,
+        "P3": 285,
+        "P4": 395
+      },
+      "checkpoints": [
+        {
+          "id": "bai-1-q1",
+          "pauseAt": 193,
+          "rewindTo": 0,
+          "question": "Trong công tác chuẩn bị thi công cốt thép cột, công việc bắt buộc nào cần thực hiện trước khi vận hành?",
+          "options": [
+            "Buộc ngay cốt thép đai vào cốt thép chờ",
+            "Kiểm tra điều kiện an toàn hiện trường và tình trạng vận hành của thiết bị",
+            "Cắt đồng loạt toàn bộ cốt thép dọc",
+            "Xếp thép cuộn vào kho"
+          ],
+          "correctIndex": 1,
+          "feedback": {
+            "correct": "Chính xác!",
+            "wrong": "Chưa đúng! Hãy xem lại phần chuẩn bị và an toàn."
+          }
+        },
+        {
+          "id": "bai-1-q2",
+          "pauseAt": 239,
+          "rewindTo": 190,
+          "question": "Khi gia công uốn cốt thép dọc cột, yêu cầu nào sau đây đúng với quy chuẩn?",
+          "options": [
+            "Uốn nguội đột ngột tại chỗ nối chồng",
+            "Đảm bảo bán kính uốn và chiều dài neo theo bản vẽ",
+            "Không cần kiểm tra sai số kích thước",
+            "Dùng nhiệt khò trực tiếp lên thép dự ứng lực"
+          ],
+          "correctIndex": 1,
+          "feedback": {
+            "correct": "Chính xác!",
+            "wrong": "Chưa đúng! Xem lại đoạn gia công cốt thép."
+          }
+        },
+        {
+          "id": "bai-1-q3",
+          "pauseAt": 285,
+          "rewindTo": 239,
+          "question": "Nguyên tắc nào cần tuân thủ khi bố trí mối nối buộc cốt thép cột?",
+          "options": [
+            "Tập trung 100% mối nối trên cùng một mặt cắt",
+            "So le mối nối theo đúng tỷ lệ cho phép và tránh vùng chịu lực lớn",
+            "Bỏ qua chiều dài nối chồng nếu thép sạch",
+            "Chỉ buộc ở hai đầu thanh"
+          ],
+          "correctIndex": 1,
+          "feedback": {
+            "correct": "Chính xác!",
+            "wrong": "Chưa đúng! Xem lại đoạn nối và lắp dựng."
+          }
+        },
+        {
+          "id": "bai-1-q4",
+          "pauseAt": 395,
+          "rewindTo": 285,
+          "question": "Con kê lớp bảo vệ bê tông có vai trò chính gì trong kết cấu cột?",
+          "options": [
+            "Tăng khối lượng bản thân của cột",
+            "Giữ cố định khoảng cách cốt thép tới ván khuôn để chống ăn mòn và đảm bảo truyền lực",
+            "Thay thế cốt thép đai",
+            "Giảm thời gian tháo ván khuôn"
+          ],
+          "correctIndex": 1,
+          "feedback": {
+            "correct": "Chính xác!",
+            "wrong": "Chưa đúng! Xem lại đoạn kê con kê."
+          }
+        }
+      ]
+    }
+  ]
+};
+Sau khi commit bản này lên GitHub, chờ GitHub Pages build xong rồi mở lại trang và bấm Ctrl + F5 để xóa cache cũ.   
+JPG
+
+Không tải được video WebM/MP4 (./data/video/lesson_1.webm, ./data/video/lesson_1.mp4) — đang chạy chế độ mô phỏng.
+
+Khi trang vẫn báo không tải được cả ./data/video/lesson_1.webm lẫn ./data/video/lesson_1.mp4 và rơi về chế độ mô phỏng, nghĩa là vấn đề không còn nằm ở riêng chữ hoa/thường nữa mà ở sự tồn tại/truy cập thực tế của file trên GitHub Pages hoặc cách thẻ <video> nạp nguồn.   
+JPG
+
+1. Chẩn đoán nhanh theo thứ tự ưu tiên
+File không tồn tại trên nhánh main (404): Ở ảnh repo trước chỉ thấy commit đổi tên thành data/video/lesson_1.webm, chưa thấy có lesson_1.mp4 trong cùng thư mục.   
+JPG
+
+Vượt giới hạn file / Git LFS: File video > 100 MB bị chặn hoặc đẩy lên Git LFS; GitHub Pages tĩnh không stream trực tiếp được file LFS.
+
+Mã hóa/codec không phát được trên trình duyệt: WebM dùng codec lạ hoặc MP4 thiếu moov atom ở đầu file khiến trình duyệt báo lỗi media ngay khi load().
+
+Code HTML/JS ưu tiên đường dẫn sai hoặc chặn fallback: Nếu index.html có logic tự bật chế độ mô phỏng ngay khi error xảy ra mà không thử lại sau khi đổi source, hoặc videoDir bị ghi đè ở file khác.
+
+2. Kiểm tra trực tiếp trong 60 giây
+Mở thẳng 2 URL này trên trình duyệt (tab ẩn danh để bỏ cache):
+
+[https://hoangquocthang68-star.github.io/Trung-tam-Dao-tao-Nghe-va-Thuc-Hanh/data/video/lesson_1.webm](https://hoangquocthang68-star.github.io/Trung-tam-Dao-tao-Nghe-va-Thuc-Hanh/data/video/lesson_1.webm)
+
+[https://hoangquocthang68-star.github.io/Trung-tam-Dao-tao-Nghe-va-Thuc-Hanh/data/video/lesson_1.mp4](https://hoangquocthang68-star.github.io/Trung-tam-Dao-tao-Nghe-va-Thuc-Hanh/data/video/lesson_1.mp4)
+
+Nhấn F12 → Network → lọc Media (hoặc lesson_1), bấm Phát bài giảng:
+
+404: Kiểm tra lại cây thư mục trên GitHub có đúng data/video/lesson_1.webm không (không lồng thêm thư mục trùng tên).
+
+200 / 206 nhưng vẫn báo lỗi: File bị hỏng codec hoặc trình duyệt không hỗ trợ luồng đó.
+
+Không có request nào tới data/video/...: Code đang đọc từ biến/JSON khác hoặc bỏ qua window.LESSON_DATA_FILE.
+
+3. Cách khắc phục dứt điểm cho repo của bạn
+Giữ 1 file chuẩn, nhẹ, đúng tên trong data/video/ (ví dụ lesson_1.mp4 chuẩn H.264 + AAC, -movflags +faststart nếu dùng FFmpeg, hoặc lesson_1.webm VP9 nhẹ), đồng bộ đúng file và format trong window.LESSON_DATA_FILE.   
+JPG
+
+Tạm tắt/ẩn chế độ mô phỏng khi debug bằng đoạn kiểm tra nguồn rõ ràng để biết chính xác lỗi video.error.code (1ABORTED, 2NETWORK, 3DECODE, 4SRC_NOT_SUPPORTED):
+
+JavaScript
+function mountLessonVideo(videoEl, cfg) {
+  const base = (cfg.assets?.videoDir || "./data/video").replace(/\/+$/, "");
+  const entry = cfg.assets?.videos?.[cfg.lessons?.[0]?.videoId];
+  if (!entry?.file) return;
+
+  const primaryUrl = `${base}/${entry.file}`;
+  const fallbackExt = entry.file.toLowerCase().endsWith(".webm") ? "mp4" : "webm";
+  const fallbackUrl = primaryUrl.replace(/\.(webm|mp4)$/i, `.${fallbackExt}`);
+
+  videoEl.innerHTML = "";
+  const s1 = document.createElement("source");
+  s1.src = primaryUrl;
+  s1.type = entry.file.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4";
+
+  const s2 = document.createElement("source");
+  s2.src = fallbackUrl;
+  s2.type = fallbackExt === "webm" ? "video/webm" : "video/mp4";
+
+  videoEl.append(s1, s2);
+  videoEl.load();
+
+  videoEl.addEventListener("error", () => {
+    const code = videoEl.error?.code;
+    console.error("Video load error:", { code, primaryUrl, fallbackUrl });
+  }, { once: true });
+}
+Nếu bạn dán đoạn code khởi tạo <video> / bật chế độ mô phỏng trong index.html (hoặc báo mã status ở tab Network), mình chỉ đúng dòng cần sửa.
+
+có thể đặt video ở đâu vì github bị hạn chế dung lượng file
+
+Với bài giảng thực hành xây dựng của bạn (ví dụ lesson_1 dài khoảng 11 phút trên GitHub Pages), cách sạch nhất là giữ index.html + LESSON_DATA_FILE trên GitHub Pages, còn video đưa ra lưu trữ/CDN ngoài rồi nạp qua thẻ <video> (hoặc hls.js) thay vì nhét file nặng vào repo.   
+JPG
+
+Các nơi đặt video phù hợp nhất
+Nơi lưu trữ	Phù hợp khi nào	Ưu điểm	Lưu ý quan trọng
+Cloudflare R2	Muốn giữ đúng trải nghiệm <video> trực tiếp, kiểm soát mốc dừng câu hỏi (pauseAt, rewindTo) mượt nhất	Không giới hạn kiểu file nặng như repo Git; truy cập trực tiếp bằng URL video qua CDN	Cần bật đúng CORS cho domain hoangquocthang68-star.github.io và kiểm tra gói/chi phí egress theo quy mô
+Bunny Stream / Cloudflare Stream	Bài giảng dài, nhiều sinh viên xem đồng thời, cần tự chia chất lượng (ABR)	Tối ưu phát trực tuyến, giảm giật lag trên mạng yếu	Đổi sang nhúng player/HLS thay vì trỏ thẳng 1 file .mp4/.webm đơn lẻ
+GitHub Releases	Chỉ có 1–2 file hơi vượt mức commit thường nhưng vẫn muốn nằm cùng hệ sinh thái repo	Gắn theo bản phát hành của repo	Không tối ưu làm CDN phát liên tục cho nhiều người; dễ gặp redirect/CORS khi gán trực tiếp vào <video>
+YouTube (Unlisted)	Muốn tiết kiệm băng thông tối đa cho lớp học	Miễn phí, nén tốt	Không kiểm soát chặt mốc tua/dừng nội bộ như <video> thuần; cần đổi player trong index.html
+Google Drive / OneDrive	Chia sẻ nhanh nội bộ	Dễ tải lên	Không nên dùng làm nguồn <video> trực tiếp cho web công khai vì hay bị chặn hotlink, giới hạn lượt xem và đổi link
+Cách nối vào window.LESSON_DATA_FILE của bạn
+Nếu bạn chọn lưu trữ object/CDN trả về URL trực tiếp (như R2), chỉ cần cho phép video nhận URL đầy đủ (https://...) thay vì ép ghép với ./data/video:
+
+JavaScript
+window.LESSON_DATA_FILE = {
+  "schemaVersion": "2.1",
+  "assets": {
+    "videoDir": "./data/video",
+    "videos": {
+      "bai-1": {
+        "url": "https://<cdn-cua-ban>/lesson_1.mp4",
+        "format": "mp4"
+      }
+    }
+  }
+  // ... giữ nguyên phần lessons & checkpoints
+};
+Nên làm gì trước khi chuyển hẳn
+Nén lại file nguồn trước khi upload: Video bài giảng 11 phút thường chỉ cần H.264 (MP4) + AAC, faststart, độ phân giải 720p là đủ rõ thao tác cốt thép mà nhẹ hơn nhiều so với file gốc chưa nén.
+
+Kiểm tra header & CORS: Khi mở thẳng link video trên tab ẩn danh phải trả về 200/206 (hỗ trợ range request để tua tới các mốc 193s, 239s, 285s, 395s), nếu không sinh viên bấm tua chương sẽ bị đứng.
+
+Giữ bản offline riêng cho sinh viên: Nếu bạn vẫn phát gói tải về chạy cục bộ (file://), tách riêng cấu hình đường dẫn local trong tài liệu hướng dẫn cài đặt để không làm hỏng bản GitHub Pages.
+
+Bạn dự định để sinh viên xem qua link GitHub Pages cho bao nhiêu người cùng lúc, và có muốn giữ nguyên cơ chế tua/dừng câu hỏi bằng thẻ <video> không?
+
+Nếu đưa link bài lesson_1 từ youtube?
+
+Đưa lesson_1 lên YouTube (để chế độ Unlisted / Không công khai) rồi nhúng vào trang GitHub Pages là cách miễn phí và dễ nhất để giải quyết giới hạn dung lượng repo, nhưng bạn sẽ phải đổi từ thẻ <video> thuần sang YouTube IFrame Player API — và sẽ có vài điểm khác so với bản chạy file nội bộ.   
+JPG
+
+Cái được và cái mất khi dùng YouTube
+Được: Không tốn dung lượng GitHub, tự chia chất lượng theo mạng của sinh viên, mở nhanh trên mọi thiết bị.
+
+Mất / cần sửa code:
+
+Không dùng trực tiếp src="./data/video/lesson_1.webm" hay tua/dừng bằng video.currentTime nữa mà phải điều khiển qua YT.Player (seekTo, pauseVideo, getCurrentTime).
+
+Mốc dừng câu hỏi (193s, 239s, 285s, 395s) vẫn làm được bằng setInterval kiểm tra player.getCurrentTime(), nhưng độ chính xác kém hơn một chút so với sự kiện timeupdate của <video> gốc.
+
+Quảng cáo / gợi ý / nút chia sẻ: Có thể xuất hiện trên player YouTube tùy tài khoản/khu vực; sinh viên vẫn có thể bấm mở sang YouTube nếu thanh điều khiển cho phép.
+
+Bản offline (file://): Mở file HTML cục bộ mà nhúng YouTube sẽ cần có Internet.
+
+1. Cập nhật cấu trúc window.LESSON_DATA_FILE
+Thêm trường provider và youtubeId (hoặc url) cho bai-1 để giữ nguyên chapters và checkpoints:
+
+JavaScript
+window.LESSON_DATA_FILE = {
+  "schemaVersion": "2.1",
+  "assets": {
+    "videoDir": "./data/video",
+    "videos": {
+      "bai-1": {
+        "provider": "youtube",
+        "youtubeId": "MA_VIDEO_YOUTUBE_CUA_BAN",
+        "format": "youtube"
+      }
+    }
+  },
+  "lessons": [
+    {
+      "id": "bai-1",
+      "code": "LESSON_1",
+      "videoId": "bai-1",
+      "title": "Công tác gia công và lắp dựng cốt thép cột",
+      "description": "Gia công, lắp dựng, buộc nối cốt thép cột và kê con kê lớp bảo vệ đúng bản vẽ thiết kế.",
+      "chapters": {
+        "P1": 193,
+        "P2": 239,
+        "P3": 285,
+        "P4": 395
+      },
+      "checkpoints": [
+        // giữ nguyên 4 câu hỏi như hiện tại
+      ]
+    }
+  ]
+};
+2. Khung nhúng & bắt mốc câu hỏi bằng IFrame API
+Trong index.html, thay phần điều khiển <video> của nhánh YouTube bằng bộ điều khiển chung (cùng interface play(), pause(), seek(sec), getTime() để không phải viết lại toàn bộ UI):
+
+HTML
+<div id="yt-player"></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+  let ytPlayer = null;
+  let checkpointTimer = null;
+  const firedCheckpoints = new Set();
+
+  function createYouTubeController(videoId, checkpoints, onPauseAtCheckpoint) {
+    return new Promise((resolve) => {
+      ytPlayer = new YT.Player("yt-player", {
+        videoId,
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+        events: {
+          onReady: () => {
+            checkpointTimer = setInterval(() => {
+              if (ytPlayer.getPlayerState() !== YT.PlayerState.PLAYING) return;
+              const now = Math.floor(ytPlayer.getCurrentTime());
+              for (const cp of checkpoints) {
+                if (now >= cp.pauseAt && !firedCheckpoints.has(cp.id)) {
+                  firedCheckpoints.add(cp.id);
+                  ytPlayer.pauseVideo();
+                  onPauseAtCheckpoint(cp);
+                  break;
+                }
+              }
+            }, 300);
+
+            resolve({
+              play: () => ytPlayer.playVideo(),
+              pause: () => ytPlayer.pauseVideo(),
+              seek: (sec) => ytPlayer.seekTo(sec, true),
+              getTime: () => ytPlayer.getCurrentTime()
+            });
+          }
+        }
+      });
+    });
+  }
+</script>
+Lưu ý khi chạy trên GitHub Pages
+Nhớ xóa/tắt chế độ mô phỏng nội bộ khi provider === "youtube", nếu không trang vẫn có thể hiện cảnh báo thiếu file local.   
+JPG
+
+Khi sinh viên trả lời sai và cần tua về rewindTo (ví dụ 190s hoặc 0s), nhớ firedCheckpoints.delete(cp.id) (hoặc xóa các mốc >= rewindTo) để câu hỏi kích hoạt lại ở lần xem sau.
+
+Nếu bạn vẫn muốn giữ 100% trải nghiệm <video> không phụ thuộc YouTube cho lớp, phương án gọn nhất là giữ YouTube làm bản dự phòng xem nhanh, còn bản chấm mốc chuẩn dùng object storage hỗ trợ HTTP Range.
+
+Bạn muốn giữ cả 2 chế độ (tự nhận diện youtube vs local/url trong cùng index.html) hay chỉ chuyển thẳng sang YouTube?
+
+Chuyển sang YouTube có nhược điểm gì
+
+Chuyển lesson_1 sang nhúng YouTube trên GitHub Pages giúp giải quyết dung lượng, nhưng đi kèm khá nhiều nhược điểm về mặt kỹ thuật, kiểm soát lớp học và trải nghiệm offline.   
+JPG
+
+Nhược điểm chính khi chuyển sang YouTube
+Bắt buộc có mạng (mất lợi thế offline): Nếu sinh viên tải gói bài giảng về mở cục bộ (file://), trình phát YouTube sẽ không tải được.
+
+Khó khóa/kiểm soát việc tua và gian lận: Sinh viên có thể kéo thanh tua vượt qua mốc 193s, 239s, 285s, 395s, bấm mở sang YouTube, hoặc dùng phím tắt/tiện ích bỏ qua đoạn giảng.
+
+Mốc dừng câu hỏi kém chính xác hơn: IFrame API phụ thuộc vào polling (getCurrentTime()), dễ bị lệch vài trăm mili-giây, kẹt trạng thái khi mạng giật hoặc không đồng bộ mượt như sự kiện của thẻ <video>.
+
+Quảng cáo, gợi ý và giao diện ngoài ý muốn: Tùy tài khoản/khu vực/mạng trường học, player có thể hiện quảng cáo, thẻ đề xuất hoặc bị chặn hẳn bởi tường lửa/proxy nội bộ.
+
+Rủi ro link/quyền truy cập: Nếu đổi trạng thái video sang Private, xóa video hoặc kênh gặp sự cố kiểm duyệt/bản quyền, toàn bộ bài giảng trên GitHub Pages sẽ "chết" ngay.
+
+Tốn công bảo trì 2 nhánh mã: Phải giữ riêng bộ điều khiển YT.Player song song với logic player nội bộ, dễ phát sinh lỗi khi cập nhật index.html.
+
+Giới hạn bản quyền/nội dung: Video có nhạc nền hoặc tư liệu nhạy cảm có thể bị tắt tiếng hoặc chặn phát trên iframe.
+
+Khi nào nên tránh / cách giảm thiểu
+Nếu mục tiêu của bạn là chấm điểm/bắt buộc xem đủ mốc hoặc phát nội bộ không phụ thuộc YouTube, đừng dùng YouTube làm nguồn chính; hãy dùng object storage/CDN hỗ trợ HTTP Range (hoặc nén MP4 H.264/AAC gọn cho bản web).
+
+Nếu vẫn chọn YouTube vì miễn phí băng thông, hãy đặt Unlisted, bật playsinline=1, tắt gợi ý liên quan trong phạm vi API cho phép, và có nút báo lỗi/link dự phòng để sinh viên không bị kẹt màn hình mô phỏng.
+
+
+JPG
+Bạn ưu tiên miễn phí băng thông cho lớp đông hay kiểm soát chặt mốc câu hỏi và chạy offline hơn?
+
+Khó kiểm soát việc tua và gian lận nghĩa là vãn có cách kiểm soát
+
+Đúng vậy — vẫn có cách kiểm soát, chỉ là không thể khóa tuyệt đối như video nội bộ trên máy cá nhân, mà chuyển sang kiểm soát ở mức đủ chặt cho lớp học (chống tua nhảy cóc và bắt buộc trả lời đúng mốc).
+
+Các cách kiểm soát thường dùng với YouTube IFrame API
+Chặn tua vượt mốc đã mở (anti-skip): Lưu maxUnlockedTime (thời gian cao nhất sinh viên đã xem liền mạch). Mỗi lần poll thấy currentTime > maxUnlockedTime + 2, tự gọi player.seekTo(maxUnlockedTime, true) để kéo ngược lại.
+
+Khóa mốc bắt buộc theo thứ tự (193s, 239s, 285s, 395s): Ghi nhận passedCheckpoints (chỉ mở khóa mốc sau khi đã trả lời đúng mốc trước). Nếu sinh viên cố nhảy thẳng tới 395s khi chưa qua 193s, kéo về mốc chưa hoàn thành.
+
+Phủ lớp che tương tác nhẹ (tùy mức): Che góc nút chia sẻ/mở YouTube nếu cần, đồng thời dùng nút Phát / Tạm dừng / Tốc độ riêng của index.html (vẫn giữ nút âm lượng/toàn màn hình nếu sinh viên cần thao tác thoải mái).
+
+Ghi nhật ký trạng thái (client-side): Lưu mốc đã qua, số lần tua lại (rewindTo), điểm số vào localStorage hoặc xuất mã/tổng kết cuối bài để nộp cho giảng viên.
+
+Điểm yếu vẫn còn (cần nói rõ cho sinh viên)
+DevTools / Console: Sinh viên biết kỹ thuật vẫn có thể can thiệp JS trên trình duyệt, gọi seekTo, hoặc mở thẳng video trên YouTube nếu biết ID.
+
+Mạng lag / đổi tab: Trình duyệt có thể tạm dừng hoặc getCurrentTime() trả về trễ, dễ làm anti-skip kéo nhầm nếu đặt ngưỡng quá khắt (nên chừa biên độ 1.5–2s).
+
+Ví dụ đoạn anti-skip ghép với mốc của bạn
+JavaScript
+let maxWatched = 0;
+const completed = new Set();
+
+function guardPlayback(player, checkpoints, onCheckpoint) {
+  setInterval(() => {
+    if (player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+    const now = player.getCurrentTime();
+
+    // 1. Chặn tua vượt quá vùng đã xem (trừ khi quay lại ôn tập)
+    if (now > maxWatched + 2) {
+      player.seekTo(maxWatched, true);
+      return;
+    }
+    maxWatched = Math.max(maxWatched, now);
+
+    // 2. Bắt mốc câu hỏi theo thứ tự
+    for (const cp of checkpoints) {
+      if (now >= cp.pauseAt && !completed.has(cp.id)) {
+        player.pauseVideo();
+        onCheckpoint(cp, {
+          onCorrect: () => {
+            completed.add(cp.id);
+            player.playVideo();
+          },
+          onWrong: () => {
+            maxWatched = Math.min(maxWatched, cp.rewindTo);
+            player.seekTo(cp.rewindTo, true);
+            player.playVideo();
+          }
+        });
+        break;
+      }
+    }
+  }, 300);
+}
+Với mục đích tự học và kiểm tra mốc thực hành trên GitHub Pages, bộ quy tắc này thường đủ ngăn việc bấm tua cho xong, miễn là bạn tắt chế độ mô phỏng khi đã có youtubeId hợp lệ. Bạn muốn áp dụng mức chặn tua chặt (kéo về maxWatched) hay chỉ khóa theo từng mốc câu hỏi?   
+JPG
+
+Vậy để lesson đâu miễn phí, thuận lợi nhất
+
+Với bài giảng hiện tại trên GitHub Pages (đã có index.html, window.LESSON_DATA_FILE, 4 mốc câu hỏi 193s, 239s, 285s, 395s, và video lesson_1 dài khoảng 11 phút), cách miễn phí và thuận lợi nhất để chạy ngay là: giữ web trên GitHub Pages + đưa lesson_1 lên YouTube (Unlisted) + thêm cơ chế anti-skip cơ bản ở client.   
+JPG
+
+Vì sao đây là lựa chọn thực tế nhất lúc này
+Không tốn tiền & không vướng giới hạn repo: GitHub Pages giữ phần giao diện và dữ liệu; YouTube gánh toàn bộ băng thông phát video cho sinh viên.   
+JPG
+
+Ít công sức vận hành nhất: Không cần cấu hình bucket, CORS, billing hay CDN riêng; tải video lên 1 lần là xong.
+
+Vẫn giữ được nhịp bài giảng: Bạn có thể giữ nguyên 4 mốc dừng câu hỏi (pauseAt / rewindTo) và bộ lưu tiến độ/điểm số trong index.html.
+
+Chấp nhận được rủi ro gian lận của lớp học: Với bài tự học/thực hành, chặn tua vượt maxWatched + khóa mốc theo thứ tự đủ ngăn đa số trường hợp bấm tua cho xong (chỉ không chống được người cố tình mở DevTools).
+
+Cách làm gọn 3 bước
+Đăng video lên YouTube ở chế độ Unlisted (Không công khai), bật cho phép nhúng và copy videoId.
+
+Đổi cấu hình bai-1 trong window.LESSON_DATA_FILE sang provider: "youtube" kèm youtubeId, đồng thời tắt/ẩn thông báo chế độ mô phỏng khi đã có youtubeId.   
+JPG
+
+Bật anti-skip + completed checkpoints trong bộ điều khiển YT.Player (nhớ xóa mốc khỏi completed nếu người học bị tua ngược về rewindTo) và thêm 1 link dự phòng mở ngoài nếu mạng trường học chặn iframe.
+
+Khi nào nên đổi sang cách khác
+Nếu sau này bạn cần chấm điểm nghiêm ngặt (chống cả DevTools) hoặc sinh viên bắt buộc mở offline không có mạng: giữ bản gói tải về (file://) cho nhu cầu offline, còn bản web cân nhắc object storage có hỗ trợ HTTP Range thay vì ép YouTube.
+
+Bạn muốn mình viết sẵn đoạn ghép YT.Player + anti-skip khớp thẳng với window.LESSON_DATA_FILE của bạn để dán vào index.html không?
+
+Gợi ý khác
+
+Nếu không muốn dùng YouTube (do ngại quảng cáo, giao diện phụ hoặc bị mạng trường học chặn iframe), đây là 3 hướng thay thế miễn phí hoặc gần như miễn phí, vẫn giữ được thẻ <video> gốc để bắt mốc câu hỏi 193s, 239s, 285s, 395s mượt nhất:
+
+1. Cloudflare R2 (khuyên dùng nếu muốn giữ nguyên <video>)
+Chi phí: Miễn phí hạn mức lưu trữ và băng thông ra (egress miễn phí), rất hợp với video bài giảng dung lượng trung bình.
+
+Ưu điểm: Trả về link trực tiếp .mp4 / .webm, hỗ trợ tua (HTTP Range) mượt như file nội bộ, không quảng cáo, không logo nền tảng, kiểm soát hoàn toàn bằng thẻ <video> hiện tại của bạn.
+
+Cách làm: Tạo bucket R2 → tải lesson_1.mp4 lên → bật quyền truy cập public (hoặc gắn domain/subdomain miễn phí) → bật CORS cho hoangquocthang68-star.github.io → dán link vào window.LESSON_DATA_FILE.
+
+2. Nén lại video dưới ~50 MB để đặt thẳng trên GitHub
+Chi phí: Miễn phí hoàn toàn, không cần tài khoản ngoài.
+
+Ưu điểm: Giữ trọn cấu trúc tự chứa (self-contained), sinh viên tải cả thư mục về chạy offline (file://) vẫn hoạt động bình thường.
+
+Cách làm: Với bài giảng 11 phút có nhiều cảnh tĩnh/slide hoặc góc quay cố định, dùng FFmpeg hoặc HandBrake nén xuống 720p, H.264 (MP4) + AAC, CRF 26–28, bật faststart. Nếu dung lượng giảm xuống dưới 50 MB (hoặc ~30–40 MB), bạn commit thẳng vào data/video/lesson_1.mp4 trên GitHub Pages mà không cần đổi bất kỳ dịch vụ nào.
+
+3. Archive.org (Internet Archive)
+Chi phí: Miễn phí.
+
+Ưu điểm: Cho phép tải lên video dung lượng lớn và lấy link trực tiếp .mp4 nhúng vào thẻ <video> (ít bị chặn hơn Google Drive).
+
+Nhược điểm: Tốc độ tải ở Việt Nam đôi khi chậm hơn Cloudflare hoặc YouTube vào giờ cao điểm, và nội dung mặc định mang tính lưu trữ công khai.
+
+Gợi ý chọn nhanh:
+
+Muốn nhẹ, không đổi code nhiều, chạy được cả online lẫn offline (file://) → thử nén lesson_1.mp4 xuống dưới 50 MB trước.
+
+Nếu nén rồi vẫn quá nặng hoặc sau này có nhiều bài (lesson_2, lesson_3...) → đưa toàn bộ video lên Cloudflare R2 và chỉ giữ index.html + JSON trên GitHub Pages.
+
+Bạn có muốn mình gửi câu lệnh FFmpeg tối ưu nhất để nén lesson_1 xuống dưới 50 MB mà vẫn rõ nét chữ và thao tác cốt thép không?
+
+Dưới 100mb
+
+Nếu mục tiêu của bạn là giữ file dưới 100 MB để đẩy thẳng lên GitHub repo (data/video/lesson_1.mp4) cho bài giảng khoảng 11 phút (~660 giây), thì hoàn toàn khả thi — công thức tính nhanh bitrate mục tiêu là:
+
+Bitrate tổng an toàn (~85–90 MB để chừa biên):
+
+85
+ MB
+×
+8
+ bit/byte
+660
+ s
+≈
+1.03
+ Mbps (khoảng 
+1000
+ kbps)
+660 s
+85 MB×8 bit/byte
+​
+ ≈1.03 Mbps (khoảng 1000 kbps)
+Trừ âm thanh AAC 96 kbps (hoặc 64 kbps nếu chỉ có thuyết minh), phần hình còn khoảng 900–950 kbps. Với video bài giảng kỹ thuật có nhiều đoạn tĩnh/slide, mức này ở 720p thường vẫn đọc được chữ nếu không quay quá nhiều hạt nhiễu.
+
+1. Lệnh FFmpeg nén gọn dưới 100 MB (ưu tiên giữ nét chữ & tua nhanh)
+Bash
+ffmpeg -i input.mp4 -c:v libx264 -preset slow -crf 27 -maxrate 950k -bufsize 1900k -vf "scale=-2:720,fps=24" -c:a aac -b:a 96k -ac 1 -movflags +faststart data/video/lesson_1.mp4
+-movflags +faststart: đưa metadata lên đầu file để trình duyệt tải và tua tới các mốc 193s, 239s, 285s, 395s nhanh hơn trên GitHub Pages.
+
+-ac 1 + -b:a 96k: gộp mono cho giọng giảng, tiết kiệm dung lượng mà không giảm độ rõ lời.
+
+Nếu sau khi nén vẫn > 95 MB: tăng crf lên 29 hoặc hạ maxrate xuống 750k; nếu có đoạn mở đầu/kết thúc thừa, cắt bớt trước khi nén.
+
+2. Lưu ý thực tế khi đẩy lên GitHub (vì repo của bạn đang dùng lesson_1.webm)
+GitHub chặn file đơn lẻ > 100 MB ở push thông thường, nhưng vẫn nên giữ dưới ~95 MB để tránh gặp lỗi giới hạn/timeout khi thao tác qua web hoặc Git.
+
+Ở repo Trung-tam-Dao-tao-Nghe-va-Thuc-Hanh, lần gần nhất bạn đã đổi sang data/video/lesson_1.webm — nếu chuyển lại sang lesson_1.mp4, nhớ:
+
+Xóa hoặc thay thế đúng tên file trong data/video/ để không trùng/lệch tên.
+
+Sửa window.LESSON_DATA_FILE về "file": "lesson_1.mp4" và "format": "mp4".
+
+Kiểm tra index.html có đang ép đọc .webm cứng hay không.   
+JPG
+
+3. Nếu sau khi nén vẫn thấy chữ/cốt thép bị nhòe
+Đừng cố nhồi cả 11 phút vào 1 file MP4 dưới 100 MB nếu chất lượng xuống quá thấp; lúc đó tách 720p cho bản web (hoặc giữ gói tải offline riêng cho sinh viên) sẽ đỡ mất công nén đi nén lại.
+
+Bạn đang nén từ file gốc bao nhiêu MB và có sẵn FFmpeg/HandBrake trên máy không?
+
+Tôi đã triển khai thông tin gôm index.html; và lesson_1.mp4 lên github vì sao vẫn không chạy được video
+
+Trong ảnh chụp repo Bai_hoc_video_thuc_hanh, đường dẫn file video đã đúng là data/video/lesson_1.mp4 (commit ea808ab cách đây 3 phút), và bạn còn có cả data/lesson_data.js cùng .github. Tuy nhiên có 4 nguyên nhân phổ biến khiến video vẫn không chạy dù đã thấy file trong repo:   
+image_e4ecd3.png
+
+GitHub Pages chưa build xong hoặc đang trỏ nhầm repo cũ: Bạn vừa đổi sang repo Bai_hoc_video_thuc_hanh (tài khoản hoangquocthang08-star), trong khi trước đó là Trung-tam-Dao-tao-Nghe-va-Thuc-Hanh. Nếu Pages chưa bật ở repo mới, hoặc workflow trong .github chưa chạy xong, trình duyệt sẽ không tải được file.   
+image_e4ecd3.png
+
+Dữ liệu trong data/lesson_data.js chưa khớp .mp4: File data/lesson_data.js cập nhật từ 14 giờ trước, có thể vẫn trỏ lesson_1.webm hoặc sai cấu trúc videoDir.   
+image_e4ecd3.png
+
+File lesson_1.mp4 bị Git LFS / hỏng luồng phát: Nếu file đẩy qua LFS hoặc thiếu moov atom ở đầu file, trang web vẫn mở nhưng thẻ <video> không phát được.
+
+Cache trình duyệt cũ: GitHub Pages và trình duyệt giữ bản cũ nếu bạn không mở tab ẩn danh hoặc kiểm tra trực tiếp URL của file.
+
+Cách kiểm tra và xử lý từng bước
+1
+Mở thẳng URL của video
+Kiểm tra file trực tiếp
+Mở tab ẩn danh và truy cập [https://hoangquocthang08-star.github.io/Bai_hoc_video_thuc_hanh/data/video/lesson_1.mp4](https://hoangquocthang08-star.github.io/Bai_hoc_video_thuc_hanh/data/video/lesson_1.mp4) (dựa theo repo và đường dẫn trong ảnh).
+Verification: Trình duyệt phát video hoặc hiện trình phát MP4 thay vì trang 404.
+
+2
+Xác nhận deploy của repo mới
+Tab Actions & Settings → Pages
+Trong repo Bai_hoc_video_thuc_hanh, mở tab Actions kiểm tra lần chạy mới nhất có dấu tích xanh; sau đó vào Settings → Pages kiểm tra nhánh main đã xuất bản đúng link.
+Verification: Mục Pages hiển thị URL active và thời gian cập nhật sau commit ea808ab.
+
+3
+Khớp tên file và định dạng
+Mở file data/lesson_data.js
+Mở data/lesson_data.js trên GitHub và kiểm tra videoDir là ./data/video (hoặc data/video), file là "lesson_1.mp4", format là "mp4".
+Verification: Không còn dòng nào nhắc tới .webm hoặc lesson_1.WEBM.
+
+4
+Đọc mã lỗi thực tế khi bấm phát
+F12 → Network
+Mở trang bài giảng, nhấn F12 → Network → lọc lesson_1.mp4, bấm phát rồi xem Status và Size.
+Verification: Status là 200 hoặc 206 (nếu báo 404 là sai Pages/đường dẫn; nếu size rất nhỏ vài trăm byte là trỏ nhầm pointer LFS).
+
+Nếu bạn gửi ảnh chụp Settings → Pages hoặc dòng lỗi ở F12 → Console/Network (kèm dung lượng file lesson_1.mp4 trên GitHub), mình sẽ chỉ đúng chỗ cần sửa.
+
+window.LESSON_DATA_FILE = {
+
+"schemaVersion": "2.1",
+
+"assets": {
+
+"videoDir": "./data/video",
+
+"videos": {
+
+"bai-1": {
+
+"file": "lesson_1.webm",
+
+"format": "webm"
+
+}
+
+}
+
+},
+
+"lessons": [
+
+{
+
+"id": "bai-1",
+
+"code": "LESSON_1",
+
+"videoId": "bai-1",
+
+"title": "Công tác gia công và lắp dựng cốt thép cột",
+
+"description": "Gia công, lắp dựng, buộc nối cốt thép cột và kê con kê lớp bảo vệ đúng bản vẽ thiết kế.",
+
+"chapters": {
+
+"P1": 193,
+
+"P2": 239,
+
+"P3": 285,
+
+"P4": 395
+
+},
+
+"checkpoints": [
+
+{
+
+"id": "bai-1-q1",
+
+"pauseAt": 193,
+
+"rewindTo": 0,
+
+"question": "Trong công tác chuẩn bị thi công cốt thép cột, công việc bắt buộc nào cần thực hiện trước khi vận hành?",
+
+"options": [
+
+"Buộc ngay cốt thép đai vào cốt thép chờ",
+
+"Kiểm tra điều kiện an toàn hiện trường và tình trạng vận hành của thiết bị",
+
+"Cắt đồng loạt toàn bộ cốt thép dọc",
+
+"Xếp thép cuộn vào kho"
+
+],
+
+"correctIndex": 1,
+
+"feedback": {
+
+"correct": "Chính xác!",
+
+"wrong": "Chưa đúng! Hãy xem lại phần chuẩn bị và an toàn."
+
+}
+
+},
+
+{
+
+"id": "bai-1-q2",
+
+"pauseAt": 239,
+
+"rewindTo": 190,
+
+"question": "Khi gia công uốn cốt thép dọc cột, yêu cầu nào sau đây đúng với quy chuẩn?",
+
+"options": [
+
+"Uốn nguội đột ngột tại chỗ nối chồng",
+
+"Đảm bảo bán kính uốn và chiều dài neo theo bản vẽ",
+
+"Không cần kiểm tra sai số kích thước",
+
+"Dùng nhiệt khò trực tiếp lên thép dự ứng lực"
+
+],
+
+"correctIndex": 1,
+
+"feedback": {
+
+"correct": "Chính xác!",
+
+"wrong": "Chưa đúng! Xem lại đoạn gia công cốt thép."
+
+}
+
+},
+
+{
+
+"id": "bai-1-q3",
+
+"pauseAt": 285,
+
+"rewindTo": 239,
+
+"question": "Nguyên tắc nào cần tuân thủ khi bố trí mối nối buộc cốt thép cột?",
+
+"options": [
+
+"Tập trung 100% mối nối trên cùng một mặt cắt",
+
+"So le mối nối theo đúng tỷ lệ cho phép và tránh vùng chịu lực lớn",
+
+"Bỏ qua chiều dài nối chồng nếu thép sạch",
+
+"Chỉ buộc ở hai đầu thanh"
+
+],
+
+"correctIndex": 1,
+
+"feedback": {
+
+"correct": "Chính xác!",
+
+"wrong": "Chưa đúng! Xem lại đoạn nối và lắp dựng."
+
+}
+
+},
+
+{
+
+"id": "bai-1-q4",
+
+"pauseAt": 395,
+
+"rewindTo": 285,
+
+"question": "Con kê lớp bảo vệ bê tông có vai trò chính gì trong kết cấu cột?",
+
+"options": [
+
+"Tăng khối lượng bản thân của cột",
+
+"Giữ cố định khoảng cách cốt thép tới ván khuôn để chống ăn mòn và đảm bảo truyền lực",
+
+"Thay thế cốt thép đai",
+
+"Giảm thời gian tháo ván khuôn"
+
+],
+
+"correctIndex": 1,
+
+"feedback": {
+
+"correct": "Chính xác!",
+
+"wrong": "Chưa đúng! Xem lại đoạn kê con kê."
+
+}
+
+}
+
+]
+
+}
+
+]
+
+};
+
+Đoạn window.LESSON_DATA_FILE bạn vừa gửi đang cấu hình lesson_1.webm (format: "webm"), nhưng đang lệch với file thực tế ở repo mới nhất (Bai_hoc_video_thuc_hanh, thư mục data/video/lesson_1.mp4). Nếu đẩy nguyên đoạn này vào data/lesson_data.js, trình duyệt sẽ báo 404 cho ./data/video/lesson_1.webm và rơi lại chế độ mô phỏng.   
+image_e4ecd3.png
+
+Bản đã đồng bộ cho Bai_hoc_video_thuc_hanh (data/lesson_data.js)
+JavaScript
+window.LESSON_DATA_FILE = {
+  "schemaVersion": "2.1",
+  "assets": {
+    "videoDir": "./data/video",
+    "videos": {
+      "bai-1": {
+        "file": "lesson_1.mp4",
+        "format": "mp4"
+      }
+    }
+  },
+  "lessons": [
+    {
+      "id": "bai-1",
+      "code": "LESSON_1",
+      "videoId": "bai-1",
+      "title": "Công tác gia công và lắp dựng cốt thép cột",
+      "description": "Gia công, lắp dựng, buộc nối cốt thép cột và kê con kê lớp bảo vệ đúng bản vẽ thiết kế.",
+      "chapters": {
+        "P1": 193,
+        "P2": 239,
+        "P3": 285,
+        "P4": 395
+      },
+      "checkpoints": [
+        {
+          "id": "bai-1-q1",
+          "pauseAt": 193,
+          "rewindTo": 0,
+          "question": "Trong công tác chuẩn bị thi công cốt thép cột, công việc bắt buộc nào cần thực hiện trước khi vận hành?",
+          "options": [
+            "Buộc ngay cốt thép đai vào cốt thép chờ",
+            "Kiểm tra điều kiện an toàn hiện trường và tình trạng vận hành của thiết bị",
+            "Cắt đồng loạt toàn bộ cốt thép dọc",
+            "Xếp thép cuộn vào kho"
+          ],
+          "correctIndex": 1,
+          "feedback": {
+            "correct": "Chính xác!",
+            "wrong": "Chưa đúng! Hãy xem lại phần chuẩn bị và an toàn."
+          }
+        },
+        {
+          "id": "bai-1-q2",
+          "pauseAt": 239,
+          "rewindTo": 190,
+          "question": "Khi gia công uốn cốt thép dọc cột, yêu cầu nào sau đây đúng với quy chuẩn?",
+          "options": [
+            "Uốn nguội đột ngột tại chỗ nối chồng",
+            "Đảm bảo bán kính uốn và chiều dài neo theo bản vẽ",
+            "Không cần kiểm tra sai số kích thước",
+            "Dùng nhiệt khò trực tiếp lên thép dự ứng lực"
+          ],
+          "correctIndex": 1,
+          "feedback": {
+            "correct": "Chính xác!",
+            "wrong": "Chưa đúng! Xem lại đoạn gia công cốt thép."
+          }
+        },
+        {
+          "id": "bai-1-q3",
+          "pauseAt": 285,
+          "rewindTo": 239,
+          "question": "Nguyên tắc nào cần tuân thủ khi bố trí mối nối buộc cốt thép cột?",
+          "options": [
+            "Tập trung 100% mối nối trên cùng một mặt cắt",
+            "So le mối nối theo đúng tỷ lệ cho phép và tránh vùng chịu lực lớn",
+            "Bỏ qua chiều dài nối chồng nếu thép sạch",
+            "Chỉ buộc ở hai đầu thanh"
+          ],
+          "correctIndex": 1,
+          "feedback": {
+            "correct": "Chính xác!",
+            "wrong": "Chưa đúng! Xem lại đoạn nối và lắp dựng."
+          }
+        },
+        {
+          "id": "bai-1-q4",
+          "pauseAt": 395,
+          "rewindTo": 285,
+          "question": "Con kê lớp bảo vệ bê tông có vai trò chính gì trong kết cấu cột?",
+          "options": [
+            "Tăng khối lượng bản thân của cột",
+            "Giữ cố định khoảng cách cốt thép tới ván khuôn để chống ăn mòn và đảm bảo truyền lực",
+            "Thay thế cốt thép đai",
+            "Giảm thời gian tháo ván khuôn"
+          ],
+          "correctIndex": 1,
+          "feedback": {
+            "correct": "Chính xác!",
+            "wrong": "Chưa đúng! Xem lại đoạn kê con kê."
+          }
+        }
+      ]
+    }
+  ]
+};
+Việc cần làm tiếp sau khi dán
+Nếu bạn giữ lesson_1.mp4 ở data/video/: Dùng bản trên, commit vào data/lesson_data.js, chờ Actions/Pages build xong rồi mở trang bằng Ctrl + F5.
+
+Nếu bạn muốn dùng lesson_1.webm như đoạn vừa gửi: Đổi file trong data/video/ sang đúng lesson_1.webm (chữ thường) và xóa lesson_1.mp4 để tránh nhầm nguồn.
+
+Kiểm tra index.html: Đảm bảo thẻ <script> nạp data/lesson_data.js trước đoạn khởi tạo player, và không có đoạn fallback nào ép tìm lesson_1.WEBM.
+
+
+image_e4ecd3.png
+đây là file index.html. Kiểm tra giúp tôi <!DOCTYPE html>
+
+<html lang="vi">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Bài Giảng Video Tương Tác HTML5</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+
+tailwind.config = {
+
+theme: {
+
+extend: {
+
+fontFamily: {
+
+sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+
+},
+
+},
+
+},
+
+};
+
+</script>
+
+<style>
+
+body {
+
+font-family: 'Inter', system-ui, -apple-system, sans-serif;
+
+}
+
+@keyframes popIn {
+
+0% {
+
+opacity: 0;
+
+transform: scale(0.96) translateY(8px);
+
+}
+
+100% {
+
+opacity: 1;
+
+transform: scale(1) translateY(0);
+
+}
+
+}
+
+.animate-pop-in {
+
+animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+}
+
+
+
+/* FullScreen cho cụm player + overlay câu hỏi */
+
+#playerShell:fullscreen,
+
+#playerShell:-webkit-full-screen,
+
+#playerShell:-ms-fullscreen {
+
+width: 100vw;
+
+height: 100vh;
+
+max-width: none;
+
+border-radius: 0;
+
+border: 0;
+
+display: flex;
+
+flex-direction: column;
+
+background: #020617;
+
+}
+
+#playerShell.is-pseudo-fullscreen {
+
+position: fixed;
+
+inset: 0;
+
+z-index: 60;
+
+width: 100vw;
+
+height: 100vh;
+
+max-width: none;
+
+border-radius: 0;
+
+border: 0;
+
+display: flex;
+
+flex-direction: column;
+
+background: #020617;
+
+}
+
+#playerShell:fullscreen .player-stage,
+
+#playerShell:-webkit-full-screen .player-stage,
+
+#playerShell:-ms-fullscreen .player-stage,
+
+#playerShell.is-pseudo-fullscreen .player-stage {
+
+flex: 1 1 auto;
+
+min-height: 0;
+
+aspect-ratio: auto;
+
+}
+
+#playerShell:fullscreen .player-bottom-bar,
+
+#playerShell:-webkit-full-screen .player-bottom-bar,
+
+#playerShell:-ms-fullscreen .player-bottom-bar,
+
+#playerShell.is-pseudo-fullscreen .player-bottom-bar {
+
+flex-shrink: 0;
+
+}
+
+</style>
+
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+<!-- Thanh điều hướng trên cùng -->
+
+<header class="border-b border-slate-800/80 bg-slate-900/95 backdrop-blur sticky top-0 z-40 overflow-visible">
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3.5 overflow-visible">
+
+<div class="flex items-center gap-3 min-w-0">
+
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+
+<svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+
+<path d="M8 5v14l11-7z" />
+
+</svg>
+
+</div>
+
+<div class="min-w-0">
+
+<p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+
+TRƯỜNG ĐẠI HỌC KIẾN TRÚC HÀ NỘI
+
+</p>
+
+<h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
+
+Trung tâm Đào tạo nghề và Thực hành
+
+</h1>
+
+<p id="lessonTitleHeader" class="text-xs text-slate-400 truncate">
+
+Hệ thống bài giảng video tương tác
+
+</p>
+
+</div>
+
+</div>
+
+
+
+<div class="flex flex-wrap items-center justify-between md:justify-end gap-2 shrink-0">
+
+<div class="inline-flex rounded-xl bg-slate-800/90 p-1 border border-slate-700/70" role="tablist" aria-label="Chế độ hiển thị">
+
+<button
+
+id="tabPlayerBtn"
+
+type="button"
+
+role="tab"
+
+aria-selected="true"
+
+class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow transition cursor-pointer"
+
+>
+
+Học Tương Tác
+
+</button>
+
+<button
+
+id="tabSchemaBtn"
+
+type="button"
+
+class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/40 transition flex items-center gap-1.5 cursor-pointer"
+
+title="Tải lại toàn bộ dữ liệu từ ./data/lesson_data.js"
+
+>
+
+<svg id="updateDataIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+
+</svg>
+
+<span id="updateDataText">Update data</span>
+
+</button>
+
+</div>
+
+
+
+<button
+
+id="loginBtn"
+
+type="button"
+
+aria-haspopup="dialog"
+
+aria-controls="loginModal"
+
+class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5 cursor-pointer"
+
+title="Đăng nhập tài khoản học viên"
+
+>
+
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+
+</svg>
+
+<span id="loginBtnText">Đăng nhập</span>
+
+</button>
+
+
+
+<button
+
+id="resetProgressBtn"
+
+type="button"
+
+class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5 cursor-pointer"
+
+title="Đặt lại toàn bộ trạng thái câu hỏi và đưa video về đầu"
+
+>
+
+<svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+
+</svg>
+
+<span>Làm lại</span>
+
+</button>
+
+</div>
+
+</div>
+
+
+
+<!-- Thanh chọn bài học -->
+
+<div id="lessonSelectorBar" class="w-full border-t border-slate-800/90 bg-slate-950/90 overflow-visible relative z-40">
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 overflow-visible">
+
+<div id="lessonMenuWrapper" class="relative flex flex-wrap items-center gap-3 min-w-0 flex-1 overflow-visible">
+
+<button
+
+id="lessonMenuToggleBtn"
+
+type="button"
+
+aria-expanded="false"
+
+aria-haspopup="menu"
+
+aria-controls="lessonDropdownMenu"
+
+class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-600/20 flex items-center gap-2 shrink-0 transition cursor-pointer relative z-40"
+
+>
+
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+
+</svg>
+
+<span>Chọn bài học</span>
+
+<span id="lessonCountPill" class="px-1.5 py-0.5 text-[10px] rounded-md bg-white/15 font-extrabold">
+
+0
+
+</span>
+
+<svg id="lessonMenuChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+
+</svg>
+
+</button>
+
+
+
+<div class="flex items-center gap-2 min-w-0 flex-1">
+
+<span id="activeLessonCodeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 shrink-0 uppercase">
+
+Bài 1
+
+</span>
+
+<span id="selectedLessonTitleDisplay" class="text-xs sm:text-sm font-semibold text-white truncate uppercase">
+
+Đang khởi tạo bài giảng...
+
+</span>
+
+</div>
+
+
+
+<div
+
+id="lessonDropdownMenu"
+
+role="menu"
+
+aria-labelledby="lessonMenuToggleBtn"
+
+class="hidden fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto top-auto sm:top-full mt-2 w-auto sm:w-[32rem] max-w-[calc(100vw-2rem)] rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl shadow-black/70 p-2 z-50 animate-pop-in"
+
+>
+
+<div class="px-3 py-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800/80 mb-1">
+
+<span>Danh sách bài giảng</span>
+
+<span id="dropdownTotalCount" class="text-cyan-400">0 bài</span>
+
+</div>
+
+<div id="lessonMenuItems" class="space-y-1 max-h-80 overflow-y-auto"></div>
+
+</div>
+
+</div>
+
+
+
+<div id="selectedLessonMeta" class="text-[11px] sm:text-xs text-slate-400 shrink-0">
+
+Version 2026 - HOÀNG QUỐC THẮNG - DEMO
+
+</div>
+
+</div>
+
+</div>
+
+</header>
+
+
+
+<!-- Modal Đăng nhập -->
+
+<div
+
+id="loginModal"
+
+class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+
+role="dialog"
+
+aria-modal="true"
+
+aria-labelledby="loginModalTitle"
+
+>
+
+<div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-5 sm:p-6 animate-pop-in">
+
+<div class="flex items-start justify-between gap-3 mb-4">
+
+<div>
+
+<p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+
+Cổng học tập trực tuyến
+
+</p>
+
+<h2 id="loginModalTitle" class="text-lg font-bold text-white mt-0.5">
+
+Đăng nhập tài khoản
+
+</h2>
+
+</div>
+
+<button
+
+id="closeLoginModalBtn"
+
+type="button"
+
+aria-label="Đóng cửa sổ đăng nhập"
+
+class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer"
+
+>
+
+✕
+
+</button>
+
+</div>
+
+
+
+<form id="loginForm" class="space-y-4">
+
+<div>
+
+<label for="loginUsernameInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
+
+Họ tên hoặc mã học viên
+
+</label>
+
+<input
+
+id="loginUsernameInput"
+
+type="text"
+
+required
+
+placeholder="Ví dụ: Hoàng Quốc Thắng hoặc HV202601"
+
+class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500"
+
+/>
+
+</div>
+
+
+
+<div>
+
+<label for="loginPasswordInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
+
+Mật khẩu
+
+</label>
+
+<input
+
+id="loginPasswordInput"
+
+type="password"
+
+required
+
+placeholder="Nhập mật khẩu"
+
+class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500"
+
+/>
+
+</div>
+
+
+
+<div class="flex items-center justify-between gap-2 pt-1">
+
+<button
+
+id="logoutBtn"
+
+type="button"
+
+class="hidden px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-500/40 transition cursor-pointer"
+
+>
+
+Đăng xuất
+
+</button>
+
+<div class="flex items-center gap-2 ml-auto">
+
+<button
+
+id="cancelLoginBtn"
+
+type="button"
+
+class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+
+>
+
+Hủy
+
+</button>
+
+<button
+
+type="submit"
+
+class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition cursor-pointer"
+
+>
+
+Đăng nhập
+
+</button>
+
+</div>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+
+
+<!-- Banner thông báo -->
+
+<div id="statusBannerContainer" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3 hidden">
+
+<div id="statusBanner" class="rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 border">
+
+<span id="statusBannerText"></span>
+
+<button id="closeBannerBtn" type="button" class="text-xs font-semibold underline opacity-80 hover:opacity-100 cursor-pointer">
+
+Đóng
+
+</button>
+
+</div>
+
+</div>
+
+
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+<!-- TAB 1: TRÌNH PHÁT VIDEO TƯƠNG TÁC -->
+
+<section id="playerSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+<div class="lg:col-span-8 space-y-4">
+
+<div id="playerShell" class="bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden">
+
+<div class="player-stage relative aspect-video bg-black w-full overflow-hidden select-none">
+
+<!-- Trình phát HTML5 WebM (ưu tiên) / MP4 (dự phòng) -->
+
+<video
+
+id="lessonVideo"
+
+class="hidden w-full h-full object-contain bg-black"
+
+playsinline
+
+preload="metadata"
+
+disablePictureInPicture
+
+></video>
+
+
+
+<div
+
+id="demoFallbackStage"
+
+class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-6 text-center z-10"
+
+>
+
+<div class="max-w-md space-y-3">
+
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+
+Chế độ mô phỏng nội bộ (Chưa tải được video)
+
+</span>
+
+<h2 id="demoSceneTitle" class="text-xl sm:text-2xl font-bold text-white">
+
+Đang phát bài giảng mẫu
+
+</h2>
+
+<p id="demoSceneSubtitle" class="text-sm text-slate-300 leading-relaxed">
+
+Đồng hồ thời gian thực vẫn chạy qua các mốc câu hỏi để bạn trải nghiệm đầy đủ cơ chế dừng, trả lời và tua lại.
+
+</p>
+
+<div class="pt-2 flex items-center justify-center gap-2 text-xs text-slate-400">
+
+<span>Thời gian mô phỏng:</span>
+
+<span id="demoClockBadge" class="font-mono font-bold text-indigo-300 bg-slate-800/90 px-2.5 py-1 rounded-lg border border-slate-700">
+
+00:00 / --:--
+
+</span>
+
+</div>
+
+<p id="demoSourceHint" class="text-[11px] font-mono text-slate-400 break-all pt-1"></p>
+
+</div>
+
+</div>
+
+
+
+<!-- Modal câu hỏi tại mốc -->
+
+<div
+
+id="questionOverlay"
+
+class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+
+role="dialog"
+
+aria-modal="true"
+
+aria-labelledby="modalQuestionText"
+
+>
+
+<div class="w-full max-w-xl bg-slate-900 border border-indigo-500/40 rounded-2xl shadow-2xl p-4 sm:p-6 animate-pop-in my-auto">
+
+<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+
+<span id="modalCheckpointBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+
+Câu hỏi
+
+</span>
+
+<span id="modalRewindInfo" class="text-xs text-slate-400">
+
+Sai sẽ tua lại mốc 00:00
+
+</span>
+
+</div>
+
+
+
+<h3 id="modalQuestionText" class="text-base sm:text-lg font-bold text-white leading-snug mb-4">
+
+Nội dung câu hỏi sẽ hiển thị tại đây...
+
+</h3>
+
+
+
+<div id="modalOptionsList" class="space-y-2.5"></div>
+
+
+
+<div id="modalFeedbackBox" class="hidden mt-4 rounded-xl p-3.5 text-xs sm:text-sm border leading-relaxed"></div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="player-bottom-bar">
+
+<!-- Thanh tiến độ & mốc câu hỏi -->
+
+<div class="px-4 sm:px-5 pt-4 pb-2 bg-slate-900">
+
+<div
+
+id="progressTrack"
+
+class="relative h-3 rounded-full bg-slate-800 cursor-pointer group overflow-visible focus:outline-none focus:ring-2 focus:ring-indigo-500"
+
+role="slider"
+
+tabindex="0"
+
+aria-label="Tiến độ bài giảng video"
+
+aria-valuemin="0"
+
+aria-valuemax="100"
+
+aria-valuenow="0"
+
+>
+
+<div
+
+id="allowedSeekFill"
+
+class="absolute inset-y-0 left-0 rounded-full bg-slate-700/80 pointer-events-none"
+
+style="width: 0%"
+
+></div>
+
+<div
+
+id="progressFill"
+
+class="relative h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400 transition-[width] duration-150 pointer-events-none z-10"
+
+style="width: 0%"
+
+></div>
+
+<div id="checkpointMarkersContainer" class="absolute inset-0 pointer-events-none z-20"></div>
+
+</div>
+
+
+
+<div class="flex items-center justify-between text-[11px] sm:text-xs font-mono text-slate-400 mt-1.5">
+
+<span id="currentTimeLabel">00:00</span>
+
+<div class="hidden sm:flex items-center gap-4 text-[11px]">
+
+<span class="inline-flex items-center gap-1.5">
+
+<span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+
+Mốc dừng câu hỏi
+
+</span>
+
+<span class="inline-flex items-center gap-1.5">
+
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+
+Đã trả lời đúng
+
+</span>
+
+<span class="inline-flex items-center gap-1.5">
+
+<span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
+
+Đang tua xem lại
+
+</span>
+
+</div>
+
+<span id="durationTimeLabel">--:--</span>
+
+</div>
+
+</div>
+
+
+
+<!-- Điều khiển phát -->
+
+<div class="px-4 sm:px-5 pb-4 pt-2 bg-slate-900 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/70">
+
+<div class="flex items-center gap-2.5">
+
+<button
+
+id="playPauseBtn"
+
+type="button"
+
+class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-600/25 flex items-center gap-2 transition cursor-pointer"
+
+>
+
+<svg id="playIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+
+<path d="M8 5v14l11-7z" />
+
+</svg>
+
+<svg id="pauseIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24" aria-hidden="true">
+
+<path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+
+</svg>
+
+<span id="playPauseText">Phát bài giảng</span>
+
+</button>
+
+
+
+<div class="flex items-center gap-2 bg-slate-800/80 border border-slate-700/70 rounded-xl px-2.5 py-1.5">
+
+<button
+
+id="muteBtn"
+
+type="button"
+
+class="text-slate-300 hover:text-white transition cursor-pointer"
+
+title="Bật / Tắt âm thanh"
+
+aria-label="Bật hoặc tắt âm thanh"
+
+>
+
+<svg id="volumeOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+
+</svg>
+
+<svg id="volumeOffIcon" class="w-4 h-4 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+
+</svg>
+
+</button>
+
+<input
+
+id="volumeSlider"
+
+type="range"
+
+min="0"
+
+max="1"
+
+step="0.05"
+
+value="1"
+
+aria-label="Âm lượng video"
+
+class="w-16 sm:w-20 accent-indigo-500 cursor-pointer"
+
+/>
+
+</div>
+
+</div>
+
+
+
+<div class="flex items-center gap-2">
+
+<label for="playbackRateSelect" class="text-xs text-slate-400">Tốc độ:</label>
+
+<select
+
+id="playbackRateSelect"
+
+class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+
+>
+
+<option value="0.75">0.75x</option>
+
+<option value="1" selected>1.0x</option>
+
+<option value="1.25">1.25x</option>
+
+<option value="1.5">1.5x</option>
+
+</select>
+
+
+
+<button
+
+id="fullscreenBtn"
+
+type="button"
+
+aria-pressed="false"
+
+aria-label="Phóng to toàn màn hình (F)"
+
+title="FullScreen (F)"
+
+class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+
+>
+
+<svg id="enterFullscreenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+
+</svg>
+
+<svg id="exitFullscreenIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4m16 0h-5V4M4 15h5v5m11-5h-5v5" />
+
+</svg>
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- Danh sách mốc câu hỏi -->
+
+<aside class="lg:col-span-4 space-y-4">
+
+<div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-xl">
+
+<div class="flex items-center justify-between gap-2 mb-4">
+
+<h2 class="text-sm sm:text-base font-bold text-white">CÂU HỎI TƯƠNG TÁC</h2>
+
+<span id="completedCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+
+0 / 0 hoàn thành
+
+</span>
+
+</div>
+
+
+
+<div id="checkpointCardsList" class="space-y-3"></div>
+
+</div>
+
+</aside>
+
+</section>
+
+
+
+<!-- TAB 2: XEM DỮ LIỆU -->
+
+<section id="schemaSection" class="hidden space-y-6">
+
+<div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 sm:p-6 shadow-xl space-y-5">
+
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+
+<div>
+
+<h2 class="text-lg sm:text-xl font-bold text-white">
+
+Cấu Trúc Bài Học &amp; Video <code class="text-cyan-300">./data/lesson_data.js</code>
+
+</h2>
+
+<p class="text-xs sm:text-sm text-slate-400 mt-1">
+
+Schema v2.1: một nguồn sự thật cho <code class="text-indigo-300">assets.videos</code> (ưu tiên <code>webm</code>, dự phòng <code>mp4</code>), <code>chapters</code> (mốc <code>P5</code> mặc định là <code>video.duration</code>), và mảng <code>checkpoints</code> linh hoạt (3–5+ câu).
+
+</p>
+
+</div>
+
+<button
+
+id="copyConfigBtn"
+
+type="button"
+
+class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shrink-0 cursor-pointer"
+
+>
+
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+
+</svg>
+
+<span id="copyConfigText">Sao chép JSON bài học</span>
+
+</button>
+
+</div>
+
+
+
+<div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+
+<div class="px-4 py-2.5 bg-slate-800/80 border-b border-slate-800 flex items-center justify-between text-xs text-slate-300 font-mono">
+
+<span id="schemaFileLabel">./data/lesson_data.js</span>
+
+<span class="text-emerald-400">JSON</span>
+
+</div>
+
+<pre id="lessonDataPreviewCode" class="p-4 text-xs font-mono text-indigo-200 overflow-x-auto leading-relaxed max-h-[460px]"></pre>
+
+</div>
+
+</div>
+
+</section>
+
+</main>
+
+
+
+<script src="./data/lesson_data.js"></script>
+
+<script src="./data/update_lesson_data.js" onerror="void(0)"></script>
+
+<script>
+
+const LESSON_DATA_URL = "./data/lesson_data.js";
+
+const DEFAULT_FALLBACK_DURATION = 660;
+
+
+
+const appData = {
+
+schemaVersion: "2.1",
+
+videoDir: "./data/video",
+
+videosById: {},
+
+lessons: []
+
+};
+
+
+
+let currentLessonIndex = 0;
+
+let ACTIVE_LESSON = null;
+
+let lessonMenuButtons = [];
+
+
+
+const state = {
+
+playerMode: "simulation",
+
+duration: 0,
+
+hasRealMetadataDuration: false,
+
+currentTime: 0,
+
+maxWatchedTime: 0,
+
+isPlaying: false,
+
+isPseudoFullscreen: false,
+
+fallbackIntervalId: null,
+
+activeCheckpointId: null,
+
+completedCheckpointIds: new Set(),
+
+wrongCheckpointIds: new Set(),
+
+lastTriggeredCheckpointId: null,
+
+isRewindingAfterWrong: false,
+
+isEnforcingSeek: false,
+
+loggedInUser: "",
+
+candidateSources: [],
+
+candidateIndex: 0,
+
+resolvedSourceLabel: ""
+
+};
+
+
+
+const dom = {
+
+lessonTitleHeader: document.getElementById("lessonTitleHeader"),
+
+lessonMenuWrapper: document.getElementById("lessonMenuWrapper"),
+
+lessonMenuToggleBtn: document.getElementById("lessonMenuToggleBtn"),
+
+lessonCountPill: document.getElementById("lessonCountPill"),
+
+lessonMenuChevron: document.getElementById("lessonMenuChevron"),
+
+lessonDropdownMenu: document.getElementById("lessonDropdownMenu"),
+
+dropdownTotalCount: document.getElementById("dropdownTotalCount"),
+
+lessonMenuItems: document.getElementById("lessonMenuItems"),
+
+activeLessonCodeBadge: document.getElementById("activeLessonCodeBadge"),
+
+selectedLessonTitleDisplay: document.getElementById("selectedLessonTitleDisplay"),
+
+selectedLessonMeta: document.getElementById("selectedLessonMeta"),
+
+
+
+loginBtn: document.getElementById("loginBtn"),
+
+loginBtnText: document.getElementById("loginBtnText"),
+
+loginModal: document.getElementById("loginModal"),
+
+closeLoginModalBtn: document.getElementById("closeLoginModalBtn"),
+
+cancelLoginBtn: document.getElementById("cancelLoginBtn"),
+
+logoutBtn: document.getElementById("logoutBtn"),
+
+loginForm: document.getElementById("loginForm"),
+
+loginUsernameInput: document.getElementById("loginUsernameInput"),
+
+loginPasswordInput: document.getElementById("loginPasswordInput"),
+
+
+
+playerShell: document.getElementById("playerShell"),
+
+lessonVideo: document.getElementById("lessonVideo"),
+
+demoFallbackStage: document.getElementById("demoFallbackStage"),
+
+demoSceneTitle: document.getElementById("demoSceneTitle"),
+
+demoSceneSubtitle: document.getElementById("demoSceneSubtitle"),
+
+demoClockBadge: document.getElementById("demoClockBadge"),
+
+demoSourceHint: document.getElementById("demoSourceHint"),
+
+
+
+questionOverlay: document.getElementById("questionOverlay"),
+
+modalCheckpointBadge: document.getElementById("modalCheckpointBadge"),
+
+modalRewindInfo: document.getElementById("modalRewindInfo"),
+
+modalQuestionText: document.getElementById("modalQuestionText"),
+
+modalOptionsList: document.getElementById("modalOptionsList"),
+
+modalFeedbackBox: document.getElementById("modalFeedbackBox"),
+
+
+
+progressTrack: document.getElementById("progressTrack"),
+
+allowedSeekFill: document.getElementById("allowedSeekFill"),
+
+progressFill: document.getElementById("progressFill"),
+
+checkpointMarkersContainer: document.getElementById("checkpointMarkersContainer"),
+
+currentTimeLabel: document.getElementById("currentTimeLabel"),
+
+durationTimeLabel: document.getElementById("durationTimeLabel"),
+
+
+
+playPauseBtn: document.getElementById("playPauseBtn"),
+
+playIcon: document.getElementById("playIcon"),
+
+pauseIcon: document.getElementById("pauseIcon"),
+
+playPauseText: document.getElementById("playPauseText"),
+
+muteBtn: document.getElementById("muteBtn"),
+
+volumeOnIcon: document.getElementById("volumeOnIcon"),
+
+volumeOffIcon: document.getElementById("volumeOffIcon"),
+
+volumeSlider: document.getElementById("volumeSlider"),
+
+playbackRateSelect: document.getElementById("playbackRateSelect"),
+
+fullscreenBtn: document.getElementById("fullscreenBtn"),
+
+enterFullscreenIcon: document.getElementById("enterFullscreenIcon"),
+
+exitFullscreenIcon: document.getElementById("exitFullscreenIcon"),
+
+
+
+checkpointCardsList: document.getElementById("checkpointCardsList"),
+
+completedCountBadge: document.getElementById("completedCountBadge"),
+
+resetProgressBtn: document.getElementById("resetProgressBtn"),
+
+
+
+tabPlayerBtn: document.getElementById("tabPlayerBtn"),
+
+tabSchemaBtn: document.getElementById("tabSchemaBtn"),
+
+playerSection: document.getElementById("playerSection"),
+
+schemaSection: document.getElementById("schemaSection"),
+
+schemaFileLabel: document.getElementById("schemaFileLabel"),
+
+lessonDataPreviewCode: document.getElementById("lessonDataPreviewCode"),
+
+File index.html bạn gửi đang bị cắt cụt ở cuối (dừng ngay sau lessonDataPreviewCode: document.getElementById("lessonDataPreviewCode"),), nên thiếu toàn bộ phần JS khởi tạo, nạp candidateSources, bắt sự kiện error của <video> và bật demoFallbackStage. Tuy nhiên, ngay trong phần có mặt đã có vài điểm dễ gây lỗi tải video mà bạn nên rà ngay:
+
+1. Các điểm đáng chú ý trong phần index.html hiện tại
+Nạp song song 2 file dữ liệu: Bạn có <script src="./data/lesson_data.js"></script> và <script src="./data/update_lesson_data.js" onerror="void(0)"></script>. Nếu update_lesson_data.js tồn tại và ghi đè window.LESSON_DATA_FILE về bản cũ (lesson_1.webm hoặc sai đường dẫn), nó sẽ làm lệch với data/video/lesson_1.mp4 trong repo mới.   
+image_e4ecd3.png
+
+Lệch cấu trúc với repo hiện tại: Trong ảnh repo Bai_hoc_video_thuc_hanh, thư mục là data/video/lesson_1.mp4 và data/lesson_data.js, nhưng đoạn window.LESSON_DATA_FILE bạn đưa ở các lượt trước từng có bản .webm — cần đảm bảo cả 2 file JS trên không xung đột.   
+image_e4ecd3.png
+
+Chế độ mô phỏng (demoFallbackStage) không hiện mã lỗi chi tiết: Giao diện có demoSourceHint, nhưng vì phần script bị cắt nên chưa thấy video.error.code (2=NETWORK, 3=DECODE, 4=SRC_NOT_SUPPORTED) có được in ra hay không.
+
+Nút Update data dùng role="tab" thiếu: Nút #tabSchemaBtn đang nằm trong role="tablist" nhưng không có role="tab" / aria-selected (chỉ là lỗi nhỏ về accessibility, không chặn video).
+
+2. Cách kiểm tra phần script bị cắt (trong 1 phút)
+Mở trang trên trình duyệt → nhấn F12 → Console xem có lỗi SyntaxError, ReferenceError, hoặc log nào từ update_lesson_data.js không.
+
+Vào F12 → Network, lọc lesson_1 hoặc media, bấm Phát bài giảng:
+
+404: Kiểm tra lại candidateSources trong phần JS bị cắt có đang ưu tiên lesson_1.webm trước lesson_1.mp4 không, hoặc GitHub Pages đang trỏ sai repo/nhánh.   
+image_e4ecd3.png
+
+200 / 206 nhưng vẫn vào demoFallbackStage: Lỗi codec/container hoặc trình duyệt chặn phát (thử mở thẳng URL .../data/video/lesson_1.mp4 trên tab ẩn danh).   
+image_e4ecd3.png
+
+206 với Content-Range nhưng duration = 0: Kiểm tra file MP4 có moov atom ở đầu (faststart) hay bị đẩy qua Git LFS.
+
+3. Bạn cần gửi thêm gì để mình sửa triệt để
+Dán phần <script> còn lại từ const dom = { trở xuống (hoặc báo mã lỗi ở Console + status ở Network), mình sẽ chỉ đúng chỗ cần sửa trong bộ nạp candidateSources và xử lý error của #lessonVideo.
+
+Kiểm tra xem cần sửa gì file index html này không?
+
+File index.html của bạn nhìn chung khá chắc chắn về mặt logic tương tác, chặn tua, bắt mốc câu hỏi và fullscreen, nhưng có vài lỗi/điểm lệch cần sửa — đặc biệt là lỗi logic ở buildVideoSourceCandidates đang làm lesson_1.mp4 bị lệch hoặc rơi vào mô phỏng.   
+index.html
+
+1. Lỗi nghiêm trọng / gây lệch video (nên sửa ngay)
+Trùng id="lessonMenuWrapper" (HTML không hợp lệ): Cả thẻ <div id="lessonMenuWrapper" ...> bên ngoài lẫn <div id="lessonMenuWrapper" ...> bên trong đều dùng cùng một ID, khiến document.getElementById("lessonMenuWrapper") trỏ sai phần tử.
+
+Fallback video trong buildVideoSourceCandidates bị đảo ngược khi repo có lesson_1.mp4: Hàm này luôn gom webmList trước mp4List và còn tự sinh replaceExtension(fileSrc, "webm"). Nếu data/lesson_data.js khai báo lesson_1.mp4 mà không có lesson_1.webm, trình duyệt vẫn thử .webm trước (gây 404 thừa trên Network).
+
+Nút Update data nằm trong role="tablist" nhưng không phải role="tab": Nó thực chất là nút tải lại dữ liệu (reloadAllDataFromSource(true)), nên tách ra ngoài <div role="tablist"> để tránh sai ngữ nghĩa ARIA.
+
+Chưa có xử lý khi lesson_data.js không có window.LESSON_DATA_FILE hoặc update_lesson_data.js ghi đè nhầm: Trong loadDataFromSource, khi bấm Update data trên GitHub Pages có thể bị cache CDN nếu không kiểm tra kỹ; đồng thời dom.lessonVideo.error chưa in ra error.code (1–4) để dễ chẩn đoán trên demoSourceHint.
+
+
+index.html
+2. Lỗi nhỏ / cải thiện độ ổn định
+Chặn tua ở seeking + timeupdate: Khi kéo thanh tiến độ ở chế độ html5, setTimeout(() => { state.isEnforcingSeek = false; }, 50) có thể hơi ngắn nếu máy/mạng chậm; nên đồng bộ thêm seeked nếu cần.
+
+Kiểm tra canPlayFormat: Chuỗi video/webm; codecs="vp8, opus" có thể trả về "" trên một số trình duyệt dù vẫn phát được video/webm; chỉ nên dùng canPlayType để sắp xếp nhẹ, không loại bỏ ứng viên.
+
+Không có localStorage cho đăng nhập / tiến độ (tùy nhu cầu): Hiện state.loggedInUser và completedCheckpointIds chỉ giữ trong RAM — reload trang sẽ mất.
+
+3. Bản vá nhanh cho các chỗ cần sửa trong index.html
+Đổi ID trùng ở thanh chọn bài học: giữ id="lessonMenuWrapper" ở thẻ bọc ngoài, đổi thẻ con thành class (ví dụ lesson-menu-inner).   
+index.html
+
+Tách nút Update data ra khỏi role="tablist" (đặt ngay cạnh Học Tương Tác dưới dạng <button type="button">).
+
+Tôn trọng định dạng khai báo trong lesson_data.js trước khi fallback:
+
+JavaScript
+function buildVideoSourceCandidates(videoDir, videoMeta, fallbackIndex = 0) {
+  const cleanDir = String(videoDir || "./data/video").replace(/\/+$/, "");
+  const candidates = [];
+  const seen = new Set();
+
+  const add = (src, formatHint = "") => {
+    const clean = String(src || "").trim();
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    candidates.push({ src: clean, format: detectVideoFormat(clean, formatHint) });
+  };
+
+  if (Array.isArray(videoMeta?.sources)) {
+    videoMeta.sources.forEach((entry) => {
+      if (!entry) return;
+      if (typeof entry === "string") {
+        add(entry.includes("/") ? entry : `${cleanDir}/${entry}`);
+      } else {
+        const rawSrc = entry.src || entry.file || "";
+        add(rawSrc.includes("/") ? rawSrc : `${cleanDir}/${rawSrc}`, entry.format || "");
+      }
+    });
+  }
+
+  const primarySrc = resolveVideoSrc(cleanDir, videoMeta, fallbackIndex);
+  const primaryFmt = detectVideoFormat(primarySrc, videoMeta?.format);
+  add(primarySrc, primaryFmt);
+
+  if (videoMeta?.fallbackMp4) {
+    const m = String(videoMeta.fallbackMp4).trim();
+    add(m.includes("/") ? m : `${cleanDir}/${m}`, "mp4");
+  }
+
+  const altExt = primaryFmt === "mp4" ? "webm" : "mp4";
+  const altSrc = replaceExtension(primarySrc, altExt);
+  if (altSrc && altSrc !== primarySrc) add(altSrc, altExt);
+
+  return candidates;
+}
+Ghi rõ mã lỗi media khi rơi vào mô phỏng:
+
+JavaScript
+const errCode = dom.lessonVideo.error?.code || 0;
+enableFallbackSimulation(
+  `Không tải được video (mediaError=${errCode}: ${triedList || state.resolvedSourceLabel}) — đang chạy chế độ mô phỏng.`
+);
+Nếu bạn sửa 4 điểm này và đồng bộ data/lesson_data.js đúng lesson_1.mp4 (hoặc lesson_1.webm tùy file có thật trong data/video/), bạn có muốn mình kiểm tra tiếp lỗi mediaError nếu vẫn rơi vào mô phỏng không?
+
+sửa lại và cập nhật lại bản index.html cho tôi
+
+Your HTML file is ready
+
+Biểu tượng HTML
+index
+ HTML 
+Mình đã cập nhật và xuất lại bản index.html hoàn chỉnh với các sửa đổi sau:
+
+Tôn trọng đúng định dạng khai báo trong data/lesson_data.js: Hàm buildVideoSourceCandidates và resolveVideoSrc giờ ưu tiên trực tiếp trường url, src, hoặc file + format được khai báo (ví dụ lesson_1.mp4 sẽ thử .mp4 trước thay vì ép thử .webm gây lỗi 404 thừa), sau đó mới fallback sang định dạng còn lại.
+
+Tách nút Update data ra khỏi role="tablist": Đưa Update data thành nút độc lập (#updateDataBtn) và khôi phục tab Cấu trúc dữ liệu (#tabSchemaBtn) để chuyển qua lại tab xem JSON bài học đúng chuẩn ARIA.
+
+Hiển thị mã lỗi chi tiết (mediaError) khi rơi vào chế độ mô phỏng: Bổ sung hàm getMediaErrorLabel(code) in rõ mã lỗi (1=ABORTED, 2=NETWORK, 3=DECODE, 4=SRC_NOT_SUPPORTED) lên cả banner lẫn dòng gợi ý demoSourceHint để dễ chẩn đoán.
+
+Ổn định cơ chế chặn tua: Kéo dài thời gian khóa isEnforcingSeek lên 120ms và mở khóa lại ngay ở sự kiện seeked để tránh bị giật khung hình khi kéo thanh tiến độ.
+
+Sau khi thay thế index.html trên GitHub, bạn nhớ đảm bảo data/lesson_data.js đang trỏ đúng "file": "lesson_1.mp4" và "format": "mp4" khớp với file trong data/video/ rồi nhấn Ctrl + F5 để tải lại trang.
+
+
+
+
+
+
+
+Gemini là một AI và có thể mắc sai sót.
+
+Đang phân tích
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -116,15 +2664,25 @@
           <button
             id="tabSchemaBtn"
             type="button"
-            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/40 transition flex items-center gap-1.5 cursor-pointer"
-            title="Tải lại toàn bộ dữ liệu từ ./data/lesson_data.js"
+            role="tab"
+            aria-selected="false"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition cursor-pointer"
           >
-            <svg id="updateDataIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-            </svg>
-            <span id="updateDataText">Update data</span>
+            Cấu trúc dữ liệu
           </button>
         </div>
+
+        <button
+          id="updateDataBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/40 transition flex items-center gap-1.5 cursor-pointer"
+          title="Tải lại toàn bộ dữ liệu từ ./data/lesson_data.js"
+        >
+          <svg id="updateDataIcon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          <span id="updateDataText">Update data</span>
+        </button>
 
         <button
           id="loginBtn"
@@ -307,7 +2865,7 @@
       <div class="lg:col-span-8 space-y-4">
         <div id="playerShell" class="bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden">
           <div class="player-stage relative aspect-video bg-black w-full overflow-hidden select-none">
-            <!-- Trình phát HTML5 WebM (ưu tiên) / MP4 (dự phòng) -->
+            <!-- Trình phát HTML5 (tự động ưu tiên đúng định dạng khai báo trong lesson_data.js) -->
             <video
               id="lessonVideo"
               class="hidden w-full h-full object-contain bg-black"
@@ -518,7 +3076,7 @@
               Cấu Trúc Bài Học &amp; Video <code class="text-cyan-300">./data/lesson_data.js</code>
             </h2>
             <p class="text-xs sm:text-sm text-slate-400 mt-1">
-              Schema v2.1: một nguồn sự thật cho <code class="text-indigo-300">assets.videos</code> (ưu tiên <code>webm</code>, dự phòng <code>mp4</code>), <code>chapters</code> (mốc <code>P5</code> mặc định là <code>video.duration</code>), và mảng <code>checkpoints</code> linh hoạt (3–5+ câu).
+              Schema v2.1: một nguồn sự thật cho <code class="text-indigo-300">assets.videos</code> (tự ưu tiên định dạng khai báo, dự phòng định dạng còn lại), <code>chapters</code> (mốc <code>P5</code> mặc định là <code>video.duration</code>), và mảng <code>checkpoints</code> linh hoạt.
             </p>
           </div>
           <button
@@ -646,6 +3204,7 @@
 
       tabPlayerBtn: document.getElementById("tabPlayerBtn"),
       tabSchemaBtn: document.getElementById("tabSchemaBtn"),
+      updateDataBtn: document.getElementById("updateDataBtn"),
       playerSection: document.getElementById("playerSection"),
       schemaSection: document.getElementById("schemaSection"),
       schemaFileLabel: document.getElementById("schemaFileLabel"),
@@ -786,81 +3345,65 @@
 
     function resolveVideoSrc(videoDir, videoMeta, fallbackIndex = 0) {
       const cleanDir = String(videoDir || "./data/video").replace(/\/+$/, "");
+      if (videoMeta?.url) return String(videoMeta.url).trim();
       if (videoMeta?.src) return String(videoMeta.src).trim();
-      if (videoMeta?.webm) return `${cleanDir}/${String(videoMeta.webm).replace(/^\/+/, "")}`;
       if (videoMeta?.file) return `${cleanDir}/${String(videoMeta.file).replace(/^\/+/, "")}`;
-      return `${cleanDir}/lesson_${fallbackIndex + 1}.webm`;
+      if (videoMeta?.webm) return `${cleanDir}/${String(videoMeta.webm).replace(/^\/+/, "")}`;
+      return `${cleanDir}/lesson_${fallbackIndex + 1}.mp4`;
     }
 
     function buildVideoSourceCandidates(videoDir, videoMeta, fallbackIndex = 0) {
       const cleanDir = String(videoDir || "./data/video").replace(/\/+$/, "");
-      const webmList = [];
-      const mp4List = [];
-      const otherList = [];
+      const candidates = [];
+      const seen = new Set();
 
-      const pushCandidate = (url, fmtHint = "") => {
-        const cleanUrl = String(url || "").trim();
-        if (!cleanUrl) return;
-        const fmt = detectVideoFormat(cleanUrl, fmtHint);
-        if (fmt === "webm") {
-          if (!webmList.some((c) => c.src === cleanUrl)) webmList.push({ src: cleanUrl, format: "webm" });
-        } else if (fmt === "mp4") {
-          if (!mp4List.some((c) => c.src === cleanUrl)) mp4List.push({ src: cleanUrl, format: "mp4" });
-        } else if (!otherList.some((c) => c.src === cleanUrl)) {
-          otherList.push({ src: cleanUrl, format: fmt });
-        }
+      const add = (src, formatHint = "") => {
+        const clean = String(src || "").trim();
+        if (!clean || seen.has(clean)) return;
+        seen.add(clean);
+        candidates.push({ src: clean, format: detectVideoFormat(clean, formatHint) });
       };
 
+      // 1. Ưu tiên mảng sources nếu được khai báo tường minh
       if (Array.isArray(videoMeta?.sources)) {
         videoMeta.sources.forEach((entry) => {
           if (!entry) return;
           if (typeof entry === "string") {
-            pushCandidate(entry.includes("/") ? entry : `${cleanDir}/${entry}`);
+            add(entry.includes("/") ? entry : `${cleanDir}/${entry}`);
           } else {
-            const rawSrc = entry.src || entry.file || "";
-            pushCandidate(rawSrc.includes("/") ? rawSrc : `${cleanDir}/${rawSrc}`, entry.format || "");
+            const rawSrc = entry.url || entry.src || entry.file || "";
+            add(rawSrc.includes("/") ? rawSrc : `${cleanDir}/${rawSrc}`, entry.format || "");
           }
         });
       }
 
-      if (videoMeta?.webm) {
-        const w = String(videoMeta.webm).trim();
-        pushCandidate(w.includes("/") ? w : `${cleanDir}/${w}`, "webm");
-      }
-
+      // 2. Ưu tiên đúng file/url/format chính được khai báo trong lesson_data.js
       const primarySrc = resolveVideoSrc(cleanDir, videoMeta, fallbackIndex);
-      const primaryFormat = detectVideoFormat(primarySrc, videoMeta?.format);
+      const primaryFmt = detectVideoFormat(primarySrc, videoMeta?.format);
+      add(primarySrc, primaryFmt);
 
-      if (primaryFormat === "webm") {
-        pushCandidate(primarySrc, "webm");
-        const altMp4 = replaceExtension(primarySrc, "mp4");
-        if (altMp4 !== primarySrc) pushCandidate(altMp4, "mp4");
-      } else {
-        const altWebm = replaceExtension(primarySrc, "webm");
-        if (altWebm !== primarySrc) pushCandidate(altWebm, "webm");
-        pushCandidate(primarySrc, "mp4");
-      }
-
+      // 3. Dự phòng tường minh nếu có
       if (videoMeta?.fallbackMp4) {
         const m = String(videoMeta.fallbackMp4).trim();
-        pushCandidate(m.includes("/") ? m : `${cleanDir}/${m}`, "mp4");
+        add(m.includes("/") ? m : `${cleanDir}/${m}`, "mp4");
+      }
+      if (videoMeta?.webm) {
+        const w = String(videoMeta.webm).trim();
+        add(w.includes("/") ? w : `${cleanDir}/${w}`, "webm");
       }
 
-      if (videoMeta?.file) {
-        const f = String(videoMeta.file).trim();
-        const fileSrc = f.includes("/") ? f : `${cleanDir}/${f}`;
-        pushCandidate(replaceExtension(fileSrc, "webm"), "webm");
-        pushCandidate(fileSrc, "mp4");
+      // 4. Dự phòng phần mở rộng còn lại (chỉ thêm nếu chưa có)
+      const altExt = primaryFmt === "mp4" ? "webm" : "mp4";
+      const altSrc = replaceExtension(primarySrc, altExt);
+      if (altSrc && altSrc !== primarySrc) {
+        add(altSrc, altExt);
       }
 
-      // Luôn ưu tiên webm trước, sau đó mp4, cuối cùng các nguồn khác
-      const ordered = [...webmList, ...mp4List, ...otherList];
-      ordered.sort((a, b) => {
-        const aOk = canPlayFormat(a.format) ? 0 : 1;
-        const bOk = canPlayFormat(b.format) ? 0 : 1;
-        return aOk - bOk;
-      });
-      return ordered;
+      // Sắp xếp nhẹ: ưu tiên định dạng trình duyệt hỗ trợ, vẫn giữ thứ tự gốc khi bằng nhau
+      return candidates
+        .map((c, idx) => ({ ...c, idx, ok: canPlayFormat(c.format) ? 0 : 1 }))
+        .sort((a, b) => (a.ok - b.ok) || (a.idx - b.idx))
+        .map(({ src, format }) => ({ src, format }));
     }
 
     function normalizeSchema(raw) {
@@ -888,7 +3431,7 @@
         const videoId = String(item.videoId || item.video?.id || id).trim();
         const videoMeta = { ...(videosById[videoId] || {}), ...(item.video || {}) };
         const candidates = buildVideoSourceCandidates(videoDir, videoMeta, idx);
-        const preferred = candidates[0] || { src: resolveVideoSrc(videoDir, videoMeta, idx), format: "webm" };
+        const preferred = candidates[0] || { src: resolveVideoSrc(videoDir, videoMeta, idx), format: "mp4" };
 
         const chapters = item.chapters && typeof item.chapters === "object"
           ? { ...item.chapters }
@@ -929,7 +3472,7 @@
           checkpoints,
           video: {
             id: videoId,
-            file: videoMeta.file || preferred.src.split("/").pop() || `lesson_${lessonNum}.webm`,
+            file: videoMeta.file || preferred.src.split("/").pop() || `lesson_${lessonNum}.mp4`,
             format: preferred.format,
             src: preferred.src,
             sources: candidates
@@ -1063,12 +3606,24 @@
       return { loaded: normalized.lessons.length > 0, count: normalized.lessons.length };
     }
 
+    function getMediaErrorLabel(code) {
+      switch (code) {
+        case 1: return "ABORTED (Bị hủy)";
+        case 2: return "NETWORK (Lỗi mạng/404)";
+        case 3: return "DECODE (Lỗi giải mã/codec)";
+        case 4: return "SRC_NOT_SUPPORTED (Đường dẫn sai hoặc định dạng không hỗ trợ)";
+        default: return "UNKNOWN";
+      }
+    }
+
     function tryNextVideoCandidate() {
       const candidate = state.candidateSources[state.candidateIndex];
       if (!candidate) {
         const triedList = state.candidateSources.map((c) => c.src).join(", ");
+        const errCode = dom.lessonVideo.error?.code || 0;
+        const errLabel = errCode ? ` [mediaError=${errCode}: ${getMediaErrorLabel(errCode)}]` : "";
         enableFallbackSimulation(
-          `Không tải được video WebM/MP4 (${triedList || state.resolvedSourceLabel}) — đang chạy chế độ mô phỏng.`
+          `Không tải được video (${triedList || state.resolvedSourceLabel})${errLabel} — đang chạy chế độ mô phỏng.`
         );
         return;
       }
@@ -1116,7 +3671,9 @@
       dom.durationTimeLabel.textContent = formatTime(state.duration);
       if (dom.demoSourceHint) {
         const tried = state.candidateSources.map((c) => `${c.format.toUpperCase()}: ${c.src}`).join(" | ");
-        dom.demoSourceHint.textContent = `Đã thử (ưu tiên WebM → MP4): ${tried || state.resolvedSourceLabel || "Chưa có đường dẫn"}`;
+        const errCode = dom.lessonVideo.error?.code || 0;
+        const errInfo = errCode ? ` • Mã lỗi: ${errCode} (${getMediaErrorLabel(errCode)})` : "";
+        dom.demoSourceHint.textContent = `Đã thử: ${tried || state.resolvedSourceLabel || "Chưa có đường dẫn"}${errInfo}`;
       }
       renderCheckpointMarkers();
       renderCheckpointSidebarCards();
@@ -1177,7 +3734,7 @@
               </span>
             </div>
             <p class="text-[11px] text-slate-400 mt-0.5 truncate">
-              ${qCount} câu hỏi • WebM/MP4 (${escapeHtml(lesson.video.src)})
+              ${qCount} câu hỏi • ${escapeHtml(lesson.video.format.toUpperCase())} (${escapeHtml(lesson.video.src)})
             </p>
           </div>
           <span class="lesson-status text-xs text-slate-500 shrink-0 mt-0.5">→</span>
@@ -1346,8 +3903,10 @@
         if (state.candidateIndex < state.candidateSources.length) {
           tryNextVideoCandidate();
         } else {
+          const errCode = dom.lessonVideo.error?.code || 0;
+          const errLabel = errCode ? ` [mediaError=${errCode}: ${getMediaErrorLabel(errCode)}]` : "";
           enableFallbackSimulation(
-            "Không thể phát video WebM/MP4 — chuyển sang đồng hồ thời gian thực mô phỏng."
+            `Không thể phát video${errLabel} — chuyển sang đồng hồ thời gian thực mô phỏng.`
           );
         }
       }
@@ -1406,7 +3965,7 @@
       if (syncVideoElement && state.playerMode === "html5" && Number.isFinite(dom.lessonVideo.duration) && dom.lessonVideo.duration > 0) {
         state.isEnforcingSeek = true;
         dom.lessonVideo.currentTime = clamped;
-        setTimeout(() => { state.isEnforcingSeek = false; }, 50);
+        setTimeout(() => { state.isEnforcingSeek = false; }, 120);
       }
 
       updateProgressUI();
@@ -1678,7 +4237,7 @@
     async function reloadAllDataFromSource(isManual = false) {
       const btnText = document.getElementById("updateDataText");
       const btnIcon = document.getElementById("updateDataIcon");
-      if (dom.tabSchemaBtn) dom.tabSchemaBtn.disabled = true;
+      if (dom.updateDataBtn) dom.updateDataBtn.disabled = true;
       if (btnText) btnText.textContent = "Đang tải...";
       if (btnIcon) btnIcon.classList.add("animate-spin");
 
@@ -1707,7 +4266,7 @@
           showBanner(`Không tìm thấy dữ liệu trong ${LESSON_DATA_URL}.`, "error");
         }
       } finally {
-        if (dom.tabSchemaBtn) dom.tabSchemaBtn.disabled = false;
+        if (dom.updateDataBtn) dom.updateDataBtn.disabled = false;
         if (btnText) btnText.textContent = "Update data";
         if (btnIcon) btnIcon.classList.remove("animate-spin");
       }
@@ -1770,7 +4329,10 @@
       });
 
       dom.tabPlayerBtn.addEventListener("click", () => switchTab("player"));
-      dom.tabSchemaBtn.addEventListener("click", () => reloadAllDataFromSource(true));
+      dom.tabSchemaBtn.addEventListener("click", () => switchTab("schema"));
+      if (dom.updateDataBtn) {
+        dom.updateDataBtn.addEventListener("click", () => reloadAllDataFromSource(true));
+      }
 
       dom.lessonVideo.addEventListener("loadedmetadata", () => {
         if (state.playerMode !== "html5") return;
@@ -1795,11 +4357,17 @@
         const actualTime = dom.lessonVideo.currentTime || 0;
         const maxAllowed = getMaxAllowedSeekTime();
         if (actualTime > maxAllowed + 0.15) {
+          state.isEnforcingSeek = true;
           dom.lessonVideo.currentTime = maxAllowed;
           state.currentTime = maxAllowed;
+          setTimeout(() => { state.isEnforcingSeek = false; }, 120);
           updateProgressUI();
           showBanner(`Không thể tua vượt quá ${formatTime(maxAllowed)} khi chưa hoàn thành câu hỏi mốc.`, "warning");
         }
+      });
+
+      dom.lessonVideo.addEventListener("seeked", () => {
+        state.isEnforcingSeek = false;
       });
 
       dom.lessonVideo.addEventListener("timeupdate", () => {
@@ -1851,7 +4419,9 @@
           return;
         }
         const triedList = state.candidateSources.map((c) => c.src).join(", ");
-        enableFallbackSimulation(`Không tải được video WebM/MP4 (${triedList || state.resolvedSourceLabel}) — đang chạy chế độ mô phỏng.`);
+        const errCode = dom.lessonVideo.error?.code || 0;
+        const errLabel = errCode ? ` [mediaError=${errCode}: ${getMediaErrorLabel(errCode)}]` : "";
+        enableFallbackSimulation(`Không tải được video (${triedList || state.resolvedSourceLabel})${errLabel} — đang chạy chế độ mô phỏng.`);
       });
 
       dom.playPauseBtn.addEventListener("click", () => {
@@ -1990,3 +4560,5 @@
   </script>
 </body>
 </html>
+index.html
+Đang hiển thị index.html.
