@@ -318,6 +318,14 @@
               class="hidden w-full h-full bg-black"
             ></div>
 
+            <!-- Lớp phủ trong suốt chống nhấp chuột ra ngoài YouTube / logo YouTube -->
+            <div
+              id="ytClickShield"
+              class="hidden absolute inset-0 z-10 bg-transparent cursor-pointer"
+              aria-label="Phát hoặc tạm dừng bài giảng"
+              title="Nhấp để Phát / Tạm dừng"
+            ></div>
+
             <div
               id="demoFallbackStage"
               class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-6 text-center z-10"
@@ -608,6 +616,7 @@
       playerShell: document.getElementById("playerShell"),
       lessonVideo: document.getElementById("lessonVideo"),
       ytPlayerHost: document.getElementById("ytPlayerHost"),
+      ytClickShield: document.getElementById("ytClickShield"),
       demoFallbackStage: document.getElementById("demoFallbackStage"),
       demoSceneTitle: document.getElementById("demoSceneTitle"),
       demoSceneSubtitle: document.getElementById("demoSceneSubtitle"),
@@ -1193,6 +1202,12 @@
       tryNextVideoCandidate();
     }
 
+    function syncYtClickShield() {
+      if (!dom.ytClickShield) return;
+      const shouldShow = state.playerMode === "youtube" && state.activeCheckpointId === null;
+      dom.ytClickShield.classList.toggle("hidden", !shouldShow);
+    }
+
     function tryNextVideoCandidate() {
       const candidate = state.candidateSources[state.candidateIndex];
       if (!candidate) {
@@ -1211,6 +1226,7 @@
       updateCcButtonUI();
 
       dom.ytPlayerHost.classList.add("hidden");
+      syncYtClickShield();
       dom.demoFallbackStage.classList.add("hidden");
       dom.lessonVideo.classList.remove("hidden");
       dom.lessonVideo.playbackRate = parseFloat(dom.playbackRateSelect.value) || 1;
@@ -1243,6 +1259,7 @@
         dom.lessonVideo.classList.add("hidden");
         dom.demoFallbackStage.classList.add("hidden");
         dom.ytPlayerHost.classList.remove("hidden");
+        syncYtClickShield();
 
         try {
           const YT = await window.__ytApiReady;
@@ -1385,6 +1402,7 @@
 
       dom.lessonVideo.classList.add("hidden");
       dom.ytPlayerHost.classList.add("hidden");
+      syncYtClickShield();
       dom.demoFallbackStage.classList.remove("hidden");
       dom.durationTimeLabel.textContent = formatTime(state.duration);
       if (dom.demoSourceHint) {
@@ -1777,6 +1795,7 @@
       });
 
       dom.questionOverlay.classList.remove("hidden");
+      syncYtClickShield();
       renderCheckpointMarkers();
       renderCheckpointSidebarCards();
     }
@@ -1820,6 +1839,7 @@
         setTimeout(() => {
           dom.questionOverlay.classList.add("hidden");
           state.activeCheckpointId = null;
+          syncYtClickShield();
           renderCheckpointMarkers();
           renderCheckpointSidebarCards();
           if (!isLastQuestion && state.currentTime < state.duration - 0.1) {
@@ -1846,6 +1866,7 @@
           dom.questionOverlay.classList.add("hidden");
           state.activeCheckpointId = null;
           state.isRewindingAfterWrong = false;
+          syncYtClickShield();
           state.lastTriggeredCheckpointId = null;
 
           seekOrSetTime(cp.resolvedRewindTo, true, { allowRewindPastWatched: true });
@@ -2146,6 +2167,14 @@
         const errLabel = errCode ? ` [mediaError=${errCode}: ${getMediaErrorLabel(errCode)}]` : "";
         enableFallbackSimulation(`Không tải được video (${triedList || state.resolvedSourceLabel})${errLabel} — đang chạy chế độ mô phỏng.`);
       });
+
+      if (dom.ytClickShield) {
+        dom.ytClickShield.addEventListener("click", () => {
+          if (state.playerMode !== "youtube" || state.activeCheckpointId !== null) return;
+          state.isPlaying ? pauseLesson() : playLesson();
+        });
+        dom.ytClickShield.addEventListener("contextmenu", (e) => e.preventDefault());
+      }
 
       dom.playPauseBtn.addEventListener("click", () => {
         if (state.activeCheckpointId !== null) return;
