@@ -77,6 +77,13 @@
     #playerShell.is-pseudo-fullscreen .player-bottom-bar {
       flex-shrink: 0;
     }
+
+    /* Đảm bảo iframe YouTube lấp đầy player-stage */
+    #ytPlayerHost iframe {
+      width: 100% !important;
+      height: 100% !important;
+      border: 0;
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
@@ -326,6 +333,13 @@
               disablePictureInPicture
             ></video>
 
+            <!-- Vùng chứa YouTube IFrame Player -->
+            <div
+              id="ytPlayerHost"
+              class="hidden w-full h-full bg-black pointer-events-none"
+              aria-hidden="true"
+            ></div>
+
             <div
               id="demoFallbackStage"
               class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex flex-col items-center justify-center p-6 text-center z-10"
@@ -528,7 +542,7 @@
               Cấu Trúc Bài Học &amp; Video <code class="text-cyan-300">./data/lesson_data.js</code>
             </h2>
             <p class="text-xs sm:text-sm text-slate-400 mt-1">
-              Schema v2.1: một nguồn sự thật cho <code class="text-indigo-300">assets.videos</code> (tự ưu tiên định dạng khai báo, dự phòng định dạng còn lại), <code>chapters</code> (mốc <code>P5</code> mặc định là <code>video.duration</code>), và mảng <code>checkpoints</code> linh hoạt.
+              Schema v2.1: một nguồn sự thật cho <code class="text-indigo-300">assets.videos</code> (hỗ trợ YouTube qua IFrame API và file <code class="text-indigo-300">.webm/.mp4</code>), <code>chapters</code> (mốc <code>P5</code> mặc định là <code>video.duration</code>), và mảng <code>checkpoints</code> linh hoạt.
             </p>
           </div>
           <button
@@ -557,6 +571,20 @@
   <script src="./data/lesson_data.js"></script>
   <script src="./data/update_lesson_data.js" onerror="void(0)"></script>
   <script>
+    window.__ytApiReady = new Promise((resolve) => {
+      if (window.YT && typeof window.YT.Player === "function") {
+        resolve(window.YT);
+        return;
+      }
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prev === "function") prev();
+        resolve(window.YT);
+      };
+    });
+  </script>
+  <script src="https://www.youtube.com/iframe_api" async></script>
+  <script>
     const LESSON_DATA_URL = "./data/lesson_data.js";
     const DEFAULT_FALLBACK_DURATION = 660;
 
@@ -571,8 +599,12 @@
     let ACTIVE_LESSON = null;
     let lessonMenuButtons = [];
 
+    let ytPlayer = null;
+    let ytPollIntervalId = null;
+    let ytLoadToken = 0;
+
     const state = {
-      playerMode: "simulation",
+      playerMode: "simulation", // "html5" | "youtube" | "simulation"
       duration: 0,
       hasRealMetadataDuration: false,
       currentTime: 0,
@@ -589,7 +621,8 @@
       loggedInUser: "",
       candidateSources: [],
       candidateIndex: 0,
-      resolvedSourceLabel: ""
+      resolvedSourceLabel: "",
+      youtubeId: ""
     };
 
     const dom = {
@@ -617,6 +650,7 @@
 
       playerShell: document.getElementById("playerShell"),
       lessonVideo: document.getElementById("lessonVideo"),
+      ytPlayerHost: document.getElementById("ytPlayerHost"),
       demoFallbackStage: document.getElementById("demoFallbackStage"),
       demoSceneTitle: document.getElementById("demoSceneTitle"),
       demoSceneSubtitle: document.getElementById("demoSceneSubtitle"),
@@ -669,6 +703,58 @@
       statusBannerText: document.getElementById("statusBannerText"),
       closeBannerBtn: document.getElementById("closeBannerBtn")
     };
+
+    function extractYouTubeId(input) {
+      const raw = String(input || "").trim();
+      if (!raw) return "";
+      if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+      try {
+        const u = new URL(raw);
+        const host = u.hostname.toLowerCase();
+        if (host === "youtu.be" || host.endsWith(".youtu.be")) {
+          const id = u.pathname.replace(/^\/+/, "").split("/")[0];
+          return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
+        }
+        if (host.includes("youtube.com") || host.includes("youtube-nocookie.com")) {
+          if (u.pathname.startsWith("/embed/")) {
+            const id = u.pathname.split("/")[2] || "";
+            return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
+          }
+          if (u.pathname.startsWith("/shorts/")) {
+            const id = u.pathname.split("/")[2] || "";
+            return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
+          }
+          const v = u.searchParams.get("v") || "";
+          return /^[a-zA-Z0-9_-]{11}$/.test(v) ? v : "";
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    function stopYouTubePolling() {
+      if (ytPollIntervalId) {
+        clearInterval(ytPollIntervalId);
+        ytPollIntervalId = null;
+      }
+    }
+
+    function startYouTubePolling() {
+      stopYouTubePolling();
+      ytPollIntervalId = setInterval(() => {
+        if (state.playerMode !== "youtube" || !ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+        const newTime = Number(ytPlayer.getCurrentTime()) || 0;
+        const delta = newTime - state.currentTime;
+        if (delta > 0 && delta <= 1.8) {
+          state.maxWatchedTime = Math.max(state.maxWatchedTime, newTime);
+        }
+        state.currentTime = newTime;
+        updateProgressUI();
+        renderCheckpointSidebarCards();
+        if (state.isPlaying) {
+          checkCheckpointTrigger(state.currentTime);
+        }
+      }, 250);
+    }
 
     function isNativeFullscreen() {
       const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
@@ -772,10 +858,11 @@
     }
 
     function detectVideoFormat(pathOrUrl, fallbackFormat = "") {
+      const fmt = String(fallbackFormat || "").toLowerCase();
+      if (fmt === "youtube") return "youtube";
       const clean = String(pathOrUrl || "").split("?")[0].split("#")[0].toLowerCase();
       if (clean.endsWith(".webm")) return "webm";
       if (clean.endsWith(".mp4")) return "mp4";
-      const fmt = String(fallbackFormat || "").toLowerCase();
       return fmt === "webm" ? "webm" : "mp4";
     }
 
@@ -882,8 +969,6 @@
         const id = String(item.id || `bai-${lessonNum}`).trim();
         const videoId = String(item.videoId || item.video?.id || id).trim();
         const videoMeta = { ...(videosById[videoId] || {}), ...(item.video || {}) };
-        const candidates = buildVideoSourceCandidates(videoDir, videoMeta, idx);
-        const preferred = candidates[0] || { src: resolveVideoSrc(videoDir, videoMeta, idx), format: "mp4" };
 
         const chapters = item.chapters && typeof item.chapters === "object"
           ? { ...item.chapters }
@@ -913,6 +998,38 @@
           ? String(item.title).trim()
           : `Bài ${lessonNum}: ${cleanTitle}`;
 
+        const ytId = extractYouTubeId(videoMeta.youtubeId || videoMeta.url || videoMeta.src || videoMeta.file);
+        const isYouTube =
+          String(videoMeta.provider || "").toLowerCase() === "youtube" ||
+          String(videoMeta.format || "").toLowerCase() === "youtube" ||
+          Boolean(ytId);
+
+        let videoObj;
+        if (isYouTube && ytId) {
+          const ytUrl = videoMeta.url || `https://www.youtube.com/watch?v=${ytId}`;
+          videoObj = {
+            id: videoId,
+            provider: "youtube",
+            youtubeId: ytId,
+            file: videoMeta.file || ytId,
+            format: "youtube",
+            src: ytUrl,
+            sources: [{ src: ytUrl, format: "youtube" }]
+          };
+        } else {
+          const candidates = buildVideoSourceCandidates(videoDir, videoMeta, idx);
+          const preferred = candidates[0] || { src: resolveVideoSrc(videoDir, videoMeta, idx), format: "mp4" };
+          videoObj = {
+            id: videoId,
+            provider: "html5",
+            youtubeId: "",
+            file: videoMeta.file || preferred.src.split("/").pop() || `lesson_${lessonNum}.mp4`,
+            format: preferred.format,
+            src: preferred.src,
+            sources: candidates
+          };
+        }
+
         return {
           id,
           code: item.code || `LESSON_${lessonNum}`,
@@ -922,13 +1039,7 @@
           description: item.description || "",
           chapters,
           checkpoints,
-          video: {
-            id: videoId,
-            file: videoMeta.file || preferred.src.split("/").pop() || `lesson_${lessonNum}.mp4`,
-            format: preferred.format,
-            src: preferred.src,
-            sources: candidates
-          }
+          video: videoObj
         };
       });
 
@@ -1084,6 +1195,7 @@
       state.playerMode = "html5";
       state.resolvedSourceLabel = candidate.src;
 
+      dom.ytPlayerHost.classList.add("hidden");
       dom.demoFallbackStage.classList.add("hidden");
       dom.lessonVideo.classList.remove("hidden");
       dom.lessonVideo.playbackRate = parseFloat(dom.playbackRateSelect.value) || 1;
@@ -1091,15 +1203,140 @@
       dom.lessonVideo.load();
     }
 
-    function activateLessonVideoSource() {
+    async function activateLessonVideoSource() {
       clearInterval(state.fallbackIntervalId);
       state.fallbackIntervalId = null;
+      stopYouTubePolling();
 
       state.hasRealMetadataDuration = false;
       state.duration = 0;
       dom.durationTimeLabel.textContent = "--:--";
 
-      const meta = appData.videosById[ACTIVE_LESSON.videoId] || ACTIVE_LESSON.video || {};
+      const videoInfo = ACTIVE_LESSON?.video || {};
+      const ytId = videoInfo.youtubeId || "";
+
+      if (videoInfo.provider === "youtube" && ytId) {
+        const token = ++ytLoadToken;
+        state.playerMode = "youtube";
+        state.youtubeId = ytId;
+        state.resolvedSourceLabel = videoInfo.src || `https://www.youtube.com/watch?v=${ytId}`;
+
+        dom.lessonVideo.pause();
+        dom.lessonVideo.removeAttribute("src");
+        dom.lessonVideo.load();
+        dom.lessonVideo.classList.add("hidden");
+        dom.demoFallbackStage.classList.add("hidden");
+        dom.ytPlayerHost.classList.remove("hidden");
+
+        try {
+          const YT = await window.__ytApiReady;
+          if (token !== ytLoadToken) return;
+
+          if (ytPlayer && typeof ytPlayer.cueVideoById === "function") {
+            ytPlayer.cueVideoById(ytId);
+            setTimeout(() => {
+              if (token !== ytLoadToken || !ytPlayer || typeof ytPlayer.getDuration !== "function") return;
+              const dur = Number(ytPlayer.getDuration()) || 0;
+              if (dur > 0) {
+                state.duration = dur;
+                state.hasRealMetadataDuration = true;
+                dom.durationTimeLabel.textContent = formatTime(dur);
+                renderCheckpointMarkers();
+                renderCheckpointSidebarCards();
+                updateProgressUI();
+              }
+            }, 600);
+            return;
+          }
+
+          ytPlayer = new YT.Player("ytPlayerHost", {
+            videoId: ytId,
+            playerVars: {
+              playsinline: 1,
+              rel: 0,
+              modestbranding: 1,
+              controls: 0,
+              disablekb: 1
+            },
+            events: {
+              onReady: (event) => {
+                if (token !== ytLoadToken) return;
+                const dur = Number(event.target.getDuration()) || 0;
+                if (dur > 0) {
+                  state.duration = dur;
+                  state.hasRealMetadataDuration = true;
+                  dom.durationTimeLabel.textContent = formatTime(dur);
+                  renderCheckpointMarkers();
+                  renderCheckpointSidebarCards();
+                  updateProgressUI();
+                }
+                const rate = parseFloat(dom.playbackRateSelect.value) || 1;
+                if (typeof event.target.setPlaybackRate === "function") {
+                  event.target.setPlaybackRate(rate);
+                }
+                const vol = Math.round((parseFloat(dom.volumeSlider.value) || 1) * 100);
+                if (typeof event.target.setVolume === "function") {
+                  event.target.setVolume(vol);
+                }
+              },
+              onStateChange: (event) => {
+                if (token !== ytLoadToken) return;
+                const PS = window.YT.PlayerState;
+                if (event.data === PS.PLAYING) {
+                  if (state.activeCheckpointId !== null) {
+                    event.target.pauseVideo();
+                    return;
+                  }
+                  const dur = Number(event.target.getDuration()) || 0;
+                  if (dur > 0 && !state.hasRealMetadataDuration) {
+                    state.duration = dur;
+                    state.hasRealMetadataDuration = true;
+                    dom.durationTimeLabel.textContent = formatTime(dur);
+                    renderCheckpointMarkers();
+                  }
+                  state.isPlaying = true;
+                  updatePlayButtonUI();
+                  startYouTubePolling();
+                } else if (event.data === PS.PAUSED) {
+                  stopYouTubePolling();
+                  if (state.activeCheckpointId === null) {
+                    state.isPlaying = false;
+                    updatePlayButtonUI();
+                  }
+                } else if (event.data === PS.ENDED) {
+                  stopYouTubePolling();
+                  const dur = Number(event.target.getDuration()) || state.duration;
+                  state.currentTime = dur;
+                  state.maxWatchedTime = Math.max(state.maxWatchedTime, dur);
+                  updateProgressUI();
+                  checkCheckpointTrigger(state.currentTime);
+                  if (state.activeCheckpointId === null) {
+                    state.isPlaying = false;
+                    updatePlayButtonUI();
+                  }
+                }
+              },
+              onError: (event) => {
+                if (token !== ytLoadToken) return;
+                enableFallbackSimulation(
+                  `Không thể nhúng video YouTube (mã lỗi ${event?.data ?? "unknown"}) — chuyển sang chế độ mô phỏng.`
+                );
+              }
+            }
+          });
+        } catch (_) {
+          if (token === ytLoadToken) {
+            enableFallbackSimulation(
+              `Không tải được YouTube IFrame API cho ${state.resolvedSourceLabel} — đang chạy chế độ mô phỏng.`
+            );
+          }
+        }
+        return;
+      }
+
+      stopYouTubePolling();
+      dom.ytPlayerHost.classList.add("hidden");
+      const meta = appData.videosById[ACTIVE_LESSON.videoId] || videoInfo;
       state.candidateSources = buildVideoSourceCandidates(appData.videoDir, meta, currentLessonIndex);
       state.candidateIndex = 0;
       tryNextVideoCandidate();
@@ -1108,6 +1345,7 @@
     function enableFallbackSimulation(reasonText) {
       clearInterval(state.fallbackIntervalId);
       state.fallbackIntervalId = null;
+      stopYouTubePolling();
       state.isPlaying = false;
       updatePlayButtonUI();
 
@@ -1119,6 +1357,7 @@
       }
 
       dom.lessonVideo.classList.add("hidden");
+      dom.ytPlayerHost.classList.add("hidden");
       dom.demoFallbackStage.classList.remove("hidden");
       dom.durationTimeLabel.textContent = formatTime(state.duration);
       if (dom.demoSourceHint) {
@@ -1327,6 +1566,14 @@
       state.isPlaying = true;
       updatePlayButtonUI();
 
+      if (state.playerMode === "youtube") {
+        if (ytPlayer && typeof ytPlayer.playVideo === "function") {
+          ytPlayer.playVideo();
+          startYouTubePolling();
+        }
+        return;
+      }
+
       if (state.playerMode === "simulation") {
         clearInterval(state.fallbackIntervalId);
         const rate = parseFloat(dom.playbackRateSelect.value) || 1;
@@ -1367,6 +1614,14 @@
     function pauseLesson() {
       state.isPlaying = false;
       updatePlayButtonUI();
+
+      if (state.playerMode === "youtube") {
+        stopYouTubePolling();
+        if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+          ytPlayer.pauseVideo();
+        }
+        return;
+      }
 
       if (state.playerMode === "simulation") {
         clearInterval(state.fallbackIntervalId);
@@ -1414,10 +1669,14 @@
         }
       }
 
-      if (syncVideoElement && state.playerMode === "html5" && Number.isFinite(dom.lessonVideo.duration) && dom.lessonVideo.duration > 0) {
-        state.isEnforcingSeek = true;
-        dom.lessonVideo.currentTime = clamped;
-        setTimeout(() => { state.isEnforcingSeek = false; }, 120);
+      if (syncVideoElement) {
+        if (state.playerMode === "youtube" && ytPlayer && typeof ytPlayer.seekTo === "function") {
+          ytPlayer.seekTo(clamped, true);
+        } else if (state.playerMode === "html5" && Number.isFinite(dom.lessonVideo.duration) && dom.lessonVideo.duration > 0) {
+          state.isEnforcingSeek = true;
+          dom.lessonVideo.currentTime = clamped;
+          setTimeout(() => { state.isEnforcingSeek = false; }, 120);
+        }
       }
 
       updateProgressUI();
@@ -1884,6 +2143,10 @@
       dom.muteBtn.addEventListener("click", () => {
         const nextMuted = !dom.lessonVideo.muted;
         dom.lessonVideo.muted = nextMuted;
+        if (state.playerMode === "youtube" && ytPlayer) {
+          if (nextMuted && typeof ytPlayer.mute === "function") ytPlayer.mute();
+          else if (!nextMuted && typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+        }
         dom.volumeOnIcon.classList.toggle("hidden", nextMuted);
         dom.volumeOffIcon.classList.toggle("hidden", !nextMuted);
         dom.volumeSlider.value = nextMuted ? "0" : String(dom.lessonVideo.volume);
@@ -1893,6 +2156,11 @@
         const val = parseFloat(e.target.value) || 0;
         dom.lessonVideo.volume = val;
         dom.lessonVideo.muted = val === 0;
+        if (state.playerMode === "youtube" && ytPlayer) {
+          if (typeof ytPlayer.setVolume === "function") ytPlayer.setVolume(Math.round(val * 100));
+          if (val === 0 && typeof ytPlayer.mute === "function") ytPlayer.mute();
+          else if (val > 0 && typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+        }
         dom.volumeOnIcon.classList.toggle("hidden", val === 0);
         dom.volumeOffIcon.classList.toggle("hidden", val > 0);
       });
@@ -1900,7 +2168,9 @@
       dom.playbackRateSelect.addEventListener("change", (e) => {
         const rate = parseFloat(e.target.value) || 1;
         dom.lessonVideo.playbackRate = rate;
-        if (state.playerMode === "simulation" && state.isPlaying) {
+        if (state.playerMode === "youtube" && ytPlayer && typeof ytPlayer.setPlaybackRate === "function") {
+          ytPlayer.setPlaybackRate(rate);
+        } else if (state.playerMode === "simulation" && state.isPlaying) {
           pauseLesson();
           playLesson();
         }
