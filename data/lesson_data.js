@@ -7,7 +7,9 @@ window.LESSON_DATA_FILE = {
         "provider": "youtube",
         "url": "https://www.youtube.com/watch?v=M4o1CExHRGc",
         "youtubeId": "M4o1CExHRGc",
-        "format": "youtube"
+        "format": "youtube",
+        "file": "lesson_1.mp4",
+        "fallbackMp4": "lesson_1.mp4"
       }
     }
   },
