@@ -4,8 +4,10 @@ window.LESSON_DATA_FILE = {
     "videoDir": "./data/video",
     "videos": {
       "bai-1": {
-        "file": "lesson_1.mp4",
-        "format": "mp4"
+        "provider": "youtube",
+        "url": "https://www.youtube.com/watch?v=M4o1CExHRGc",
+        "youtubeId": "M4o1CExHRGc",
+        "format": "youtube"
       }
     }
   },
