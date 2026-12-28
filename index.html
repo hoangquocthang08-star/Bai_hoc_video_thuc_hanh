@@ -315,8 +315,7 @@
             <!-- Vùng chứa YouTube IFrame Player -->
             <div
               id="ytPlayerHost"
-              class="hidden w-full h-full bg-black pointer-events-none"
-              aria-hidden="true"
+              class="hidden w-full h-full bg-black"
             ></div>
 
             <div
@@ -990,6 +989,15 @@
           String(videoMeta.format || "").toLowerCase() === "youtube" ||
           Boolean(ytId);
 
+        // Luôn chuẩn bị danh sách nguồn nội bộ (mp4/webm) để dự phòng khi offline hoặc YouTube lỗi
+        const localVideoMeta = { ...videoMeta };
+        // Tránh đưa URL YouTube vào danh sách <video> HTML5 fallback
+        if (localVideoMeta.url && extractYouTubeId(localVideoMeta.url)) delete localVideoMeta.url;
+        if (localVideoMeta.src && extractYouTubeId(localVideoMeta.src)) delete localVideoMeta.src;
+        if (localVideoMeta.file && extractYouTubeId(localVideoMeta.file)) delete localVideoMeta.file;
+        const localCandidates = buildVideoSourceCandidates(videoDir, localVideoMeta, idx)
+          .filter((c) => !extractYouTubeId(c.src));
+
         let videoObj;
         if (isYouTube && ytId) {
           const ytUrl = videoMeta.url || `https://www.youtube.com/watch?v=${ytId}`;
@@ -997,22 +1005,23 @@
             id: videoId,
             provider: "youtube",
             youtubeId: ytId,
-            file: videoMeta.file || ytId,
+            file: localVideoMeta.file || `lesson_${lessonNum}.mp4`,
             format: "youtube",
             src: ytUrl,
-            sources: [{ src: ytUrl, format: "youtube" }]
+            sources: [{ src: ytUrl, format: "youtube" }, ...localCandidates],
+            localSources: localCandidates
           };
         } else {
-          const candidates = buildVideoSourceCandidates(videoDir, videoMeta, idx);
-          const preferred = candidates[0] || { src: resolveVideoSrc(videoDir, videoMeta, idx), format: "mp4" };
+          const preferred = localCandidates[0] || { src: resolveVideoSrc(videoDir, localVideoMeta, idx), format: "mp4" };
           videoObj = {
             id: videoId,
             provider: "html5",
             youtubeId: "",
-            file: videoMeta.file || preferred.src.split("/").pop() || `lesson_${lessonNum}.mp4`,
+            file: localVideoMeta.file || preferred.src.split("/").pop() || `lesson_${lessonNum}.mp4`,
             format: preferred.format,
             src: preferred.src,
-            sources: candidates
+            sources: localCandidates,
+            localSources: localCandidates
           };
         }
 
@@ -1165,6 +1174,25 @@
       }
     }
 
+    function fallbackToLocalHtml5Video(reasonText = "") {
+      const videoInfo = ACTIVE_LESSON?.video || {};
+      const localList = Array.isArray(videoInfo.localSources) && videoInfo.localSources.length > 0
+        ? videoInfo.localSources
+        : [];
+      if (localList.length === 0) {
+        enableFallbackSimulation(reasonText || "Không có nguồn video nội bộ dự phòng — đang chạy chế độ mô phỏng.");
+        return;
+      }
+      stopYouTubePolling();
+      dom.ytPlayerHost.classList.add("hidden");
+      state.candidateSources = localList;
+      state.candidateIndex = 0;
+      if (reasonText) {
+        showBanner(`${reasonText} Đang chuyển sang video nội bộ (${localList[0].src}).`, "warning");
+      }
+      tryNextVideoCandidate();
+    }
+
     function tryNextVideoCandidate() {
       const candidate = state.candidateSources[state.candidateIndex];
       if (!candidate) {
@@ -1202,7 +1230,8 @@
       const videoInfo = ACTIVE_LESSON?.video || {};
       const ytId = videoInfo.youtubeId || "";
 
-      if (videoInfo.provider === "youtube" && ytId) {
+      const isOffline = (typeof navigator !== "undefined" && navigator.onLine === false) || window.location.protocol === "file:";
+      if (videoInfo.provider === "youtube" && ytId && !isOffline) {
         const token = ++ytLoadToken;
         state.playerMode = "youtube";
         state.youtubeId = ytId;
@@ -1246,7 +1275,9 @@
               modestbranding: 1,
               controls: 0,
               disablekb: 1,
-              cc_load_policy: 0
+              cc_load_policy: 0,
+              enablejsapi: 1,
+              ...(window.location.protocol.startsWith("http") ? { origin: window.location.origin } : {})
             },
             events: {
               onReady: (event) => {
@@ -1310,17 +1341,15 @@
               },
               onError: (event) => {
                 if (token !== ytLoadToken) return;
-                enableFallbackSimulation(
-                  `Không thể nhúng video YouTube (mã lỗi ${event?.data ?? "unknown"}) — chuyển sang chế độ mô phỏng.`
+                fallbackToLocalHtml5Video(
+                  `Không thể phát video YouTube (mã lỗi ${event?.data ?? "unknown"}).`
                 );
               }
             }
           });
         } catch (_) {
           if (token === ytLoadToken) {
-            enableFallbackSimulation(
-              `Không tải được YouTube IFrame API cho ${state.resolvedSourceLabel} — đang chạy chế độ mô phỏng.`
-            );
+            fallbackToLocalHtml5Video("Không tải được YouTube IFrame API (có thể đang offline).");
           }
         }
         return;
@@ -1328,8 +1357,13 @@
 
       stopYouTubePolling();
       dom.ytPlayerHost.classList.add("hidden");
-      const meta = appData.videosById[ACTIVE_LESSON.videoId] || videoInfo;
-      state.candidateSources = buildVideoSourceCandidates(appData.videoDir, meta, currentLessonIndex);
+      if (videoInfo.provider === "youtube" && ytId && isOffline) {
+        fallbackToLocalHtml5Video("Đang ở chế độ offline / file:// — bỏ qua YouTube.");
+        return;
+      }
+      state.candidateSources = Array.isArray(videoInfo.localSources) && videoInfo.localSources.length > 0
+        ? videoInfo.localSources
+        : buildVideoSourceCandidates(appData.videoDir, appData.videosById[ACTIVE_LESSON.videoId] || videoInfo, currentLessonIndex);
       state.candidateIndex = 0;
       tryNextVideoCandidate();
     }
@@ -1545,8 +1579,22 @@
 
       if (state.playerMode === "youtube") {
         if (ytPlayer && typeof ytPlayer.playVideo === "function") {
-          ytPlayer.playVideo();
           startYouTubePolling();
+          ytPlayer.playVideo();
+          setTimeout(() => {
+            if (state.playerMode !== "youtube" || state.activeCheckpointId !== null) return;
+            const PS = window.YT?.PlayerState;
+            const st = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+            if (PS && st !== PS.PLAYING && st !== PS.BUFFERING) {
+              state.isPlaying = false;
+              updatePlayButtonUI();
+              showBanner("Trình duyệt điện thoại đang chặn phát tự động YouTube. Hãy chạm trực tiếp vào video hoặc bấm phát lại.", "warning");
+            }
+          }, 1400);
+        } else {
+          state.isPlaying = false;
+          updatePlayButtonUI();
+          showBanner("Trình phát YouTube chưa sẵn sàng, hãy thử bấm lại.", "warning");
         }
         return;
       }
@@ -1575,7 +1623,18 @@
       try {
         dom.lessonVideo.playbackRate = parseFloat(dom.playbackRateSelect.value) || 1;
         await dom.lessonVideo.play();
-      } catch (_) {
+      } catch (err) {
+        if (err && err.name === "NotAllowedError" && !dom.lessonVideo.muted) {
+          dom.lessonVideo.muted = true;
+          dom.volumeSlider.value = "0";
+          dom.volumeOnIcon.classList.add("hidden");
+          dom.volumeOffIcon.classList.remove("hidden");
+          try {
+            await dom.lessonVideo.play();
+            showBanner("Đã tạm tắt tiếng để trình duyệt điện thoại cho phép phát video.", "warning");
+            return;
+          } catch (_) {}
+        }
         if (state.candidateIndex < state.candidateSources.length) {
           tryNextVideoCandidate();
         } else {
