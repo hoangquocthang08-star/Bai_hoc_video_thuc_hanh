@@ -20,7 +20,7 @@ window.LESSON_DATA_FILE = {
       "description": "Gia công, lắp dựng, buộc nối cốt thép cột và kê con kê lớp bảo vệ đúng bản vẽ thiết kế.",
       "chapters": {
         "P1": 193,
-        "P2": 303
+        "P2": 396
       },
       "checkpoints": [
         {
@@ -42,8 +42,8 @@ window.LESSON_DATA_FILE = {
         },
         {
           "id": "bai-1-q2",
-          "pauseAt": 303,
-          "rewindTo": 193,
+          "pauseAt": 396,
+          "rewindTo": 393,
           "question": "Khi gia công uốn cốt thép dọc cột, yêu cầu nào sau đây đúng với quy chuẩn?",
           "options": [
             "Uốn nguội đột ngột tại chỗ nối chồng",
